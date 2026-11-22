@@ -68,6 +68,11 @@ export const SELLER_OS_SOCKET_EVENTS = {
     INSTANT_THERMAL_PRINT_JOB: "live:instant_thermal_print_job",
     LUCKY_WHEEL_WINNER: "live:lucky_wheel_winner",
   },
+  AUTOMATION: {
+    RULE_EXECUTED: "automation:rule_executed",
+    HUMAN_OVERRIDE_ACTIVE: "automation:human_override_active",
+    ORDER_TAG_SYNCED: "automation:order_tag_synced",
+  },
 } as const;
 
 export const SOCKET_EVENTS = {
@@ -158,4 +163,5 @@ export const SOCKET_EVENTS = {
   OMNICHANNEL_INBOX: SELLER_OS_SOCKET_EVENTS.OMNICHANNEL_INBOX,
   POS_OMS: SELLER_OS_SOCKET_EVENTS.POS_OMS,
   LIVESTREAM: SELLER_OS_SOCKET_EVENTS.LIVESTREAM,
+  AUTOMATION: SELLER_OS_SOCKET_EVENTS.AUTOMATION,
 } as const;

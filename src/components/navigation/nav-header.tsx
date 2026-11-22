@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { PanelLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NavLogo } from "./nav-logo";
 import { NavLinks } from "./nav-links";
@@ -10,6 +11,7 @@ import { ModeToggle } from "../theme/mode-toggle";
 import { Separator } from "../ui/separator";
 import { AccountMenu } from "../dropdown-menu/account-menu";
 import { useAuthStore } from "@/lib/stores/auth/use-auth-store";
+import { useWorkspaceShellStore } from "@/lib/stores/workspace-shell/use-workspace-shell-store";
 import config from "@/config";
 import { LiquidGlassNavigation } from "@/components/toolkit";
 import { NotificationBell } from "../notifications/notification-bell";
@@ -34,7 +36,11 @@ interface NavHeaderProps {
 
 export function NavHeader({ logo, links, actions, className }: NavHeaderProps) {
   const t = useTranslations("Header");
+  const tShell = useTranslations("WorkspaceShell");
   const isAuthenticated = useAuthStore((s) => s.authenticated);
+  const setMobileDrawerOpen = useWorkspaceShellStore(
+    (s) => s.setMobileDrawerOpen,
+  );
 
   const resolvedLogo = logo || { text: t("brand"), href: "/" };
 
@@ -43,10 +49,20 @@ export function NavHeader({ logo, links, actions, className }: NavHeaderProps) {
       links || [
         { label: t("nav.home"), href: "/" },
         { label: t("nav.chat"), href: config.routes.private.chat },
-        { label: t("nav.directory"), href: config.routes.private.directory },
-        { label: t("nav.addFriend"), href: config.routes.private.addNew },
+        {
+          label: tShell("apps.posOms.shortLabel"),
+          href: config.routes.private.orders,
+        },
+        {
+          label: tShell("apps.automation.shortLabel"),
+          href: config.routes.private.automationOverview,
+        },
+        {
+          label: tShell("apps.crm.shortLabel"),
+          href: config.routes.private.customersCrm,
+        },
       ],
-    [links, t],
+    [links, t, tShell],
   );
 
   const resolvedActions = {
@@ -64,10 +80,21 @@ export function NavHeader({ logo, links, actions, className }: NavHeaderProps) {
       <LiquidGlassNavigation className="rounded-none sm:rounded-2xl">
         <nav className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-13 sm:h-15 flex items-center justify-between bg-transparent">
           <div className="md:hidden h-full relative flex items-center justify-between space-x-1">
-            <MobileMenuTrigger
-              links={resolvedLinks}
-              actions={resolvedActions}
-            />
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(true)}
+                aria-label={tShell("openDrawer")}
+                className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10 transition-colors"
+              >
+                <PanelLeft className="w-5 h-5" />
+              </button>
+            ) : (
+              <MobileMenuTrigger
+                links={resolvedLinks}
+                actions={resolvedActions}
+              />
+            )}
           </div>
           {/* Logo Section */}
           <NavLogo logo={resolvedLogo} />

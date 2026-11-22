@@ -3385,5 +3385,146 @@
         "realized": "Thực nhận: {amount}"
       }
     }
+  },
+  "WorkspaceShell": {
+    "switcherAriaLabel": "Thanh chuyển đổi 6 không gian quản trị",
+    "commandCenterTooltip": "Trung tâm điều hành tổng quan (Command Center)",
+    "homeShort": "Tổng quan",
+    "openDrawer": "Mở danh mục không gian quản trị",
+    "closeDrawer": "Đóng danh mục không gian quản trị",
+    "expandSidebar": "Mở rộng menu phân hệ",
+    "collapseSidebar": "Thu gọn menu phân hệ",
+    "apps": {
+      "inbox": {
+        "shortLabel": "Inbox",
+        "title": "Hộp Thoại Đa Kênh",
+        "description": "Pancake v2 — Chat đa trang, bình luận & Livestream"
+      },
+      "posOms": {
+        "shortLabel": "POS & Kho",
+        "title": "POS, Đơn Hàng & Kho",
+        "description": "Pancake POS — Bán tại quầy, đóng gói, 3PL & tồn kho"
+      },
+      "automation": {
+        "shortLabel": "Bot & AI",
+        "title": "Tự Động Hóa, Botcake & AI",
+        "description": "Điều phối Tag ↔ Sự kiện ↔ Botcake ↔ Local AI Agent"
+      },
+      "crm": {
+        "shortLabel": "CRM 360°",
+        "title": "Khách Hàng & CRM 360°",
+        "description": "Hồ sơ khách hàng, chấm điểm bom hàng & phân khúc RFM"
+      },
+      "finance": {
+        "shortLabel": "Tài chính",
+        "title": "Tài Chính P&L & Nhân Sự",
+        "description": "Sổ quỹ tiền mặt, lãi lỗ ròng, SLA & hoa hồng Sale"
+      },
+      "admin": {
+        "shortLabel": "Quản trị",
+        "title": "Cài Đặt & Bảo Mật IAM",
+        "description": "Kết nối kênh, phân quyền 4 chiều & nhật ký bảo mật"
+      }
+    },
+    "groups": {
+      "omnichannelChat": "Hội thoại & Livestream",
+      "conversationTools": "Công cụ hỗ trợ tư vấn",
+      "ordersAndPos": "Bán hàng POS & Vận hành OMS",
+      "catalogAndWarehouse": "Sản phẩm, Kho & Nhập hàng",
+      "orchestrationCore": "Điều phối & Bộ lọc nội dung",
+      "botcakeAndAi": "Botcake DAG & Local AI Agent",
+      "customer360": "Chăm sóc khách hàng",
+      "financeAndPnl": "Kế toán quản trị",
+      "workforceAnalytics": "Hiệu suất & Hoa hồng",
+      "workspaceSettings": "Thiết lập cửa hàng"
+    },
+    "nav": {
+      "omnichannelInbox": "Hộp thoại tập trung",
+      "multiPageMerge": "Gộp nhiều Fanpage",
+      "livestreamConsole": "Chốt đơn Livestream",
+      "savedContentFilters": "Bộ lọc nội dung tùy chỉnh",
+      "quickReplies": "Thư viện trả lời nhanh",
+      "posCounter": "Bán hàng tại quầy (POS)",
+      "orderList": "Quản lý đơn hàng",
+      "packingStation": "Bàn đóng gói mã vạch",
+      "carrierHandover": "Bàn giao đơn vị vận chuyển",
+      "failedRescue": "Giải cứu giao thất bại",
+      "returnVerification": "Kiểm hàng hoàn kho",
+      "rmaExchange": "Đổi trả & Bảo hành RMA",
+      "codReconciliation": "Đối soát COD 3PL",
+      "products": "Danh mục sản phẩm",
+      "bundles": "Combo & Định mức BOM",
+      "warehouseInventory": "Tồn kho đa chi nhánh",
+      "warehouseTransfers": "Điều chuyển nội bộ",
+      "serialImei": "Tra cứu Serial / IMEI",
+      "suppliers": "Nhà cung cấp",
+      "purchaseOrders": "Đơn nhập hàng (PO)",
+      "automationOverview": "Tổng quan tự động hóa",
+      "automationRules": "Luật điều phối đa chiều",
+      "tagWorkflowStudio": "Quản trị Thẻ & Workflow",
+      "governanceMatrix": "Phân xử & Trạng thái đơn",
+      "executionTraces": "Nhật ký truy vết nhân quả",
+      "botFlows": "Kịch bản Botcake DAG",
+      "botSequences": "Chuỗi chăm sóc 24h",
+      "botBroadcasts": "Chiến dịch Broadcast",
+      "aiAgentStudio": "Local AI Agent Studio",
+      "customerDirectory": "Danh bạ khách hàng 360°",
+      "rfmSegments": "Phân khúc RFM",
+      "cashbook": "Sổ quỹ thu chi",
+      "pnlStatement": "Báo cáo lãi lỗ (P&L)",
+      "workforcePerformance": "Hiệu suất trực ca & SLA",
+      "workforceCommissions": "Hoa hồng đa điểm chạm",
+      "generalSettings": "Cấu hình chung cửa hàng",
+      "channelIntegrations": "Kênh bán & Webhook",
+      "membersAndShifts": "Nhân sự & Ca trực",
+      "iamPermissions": "Ma trận phân quyền 4D",
+      "securityAudit": "Nhật ký bảo mật PII"
+    }
+  },
+  "CommandCenter": {
+    "title": "Trung Tâm Điều Hành Cửa Hàng",
+    "subtitle": "Chuyển đổi tức thì giữa 6 không gian quản trị chuyên biệt và theo dõi tình trạng tự động hóa thời gian thực.",
+    "shiftStatus": {
+      "ONLINE": "Đang trực ca",
+      "BUSY": "Đang bận",
+      "AWAY": "Tạm vắng",
+      "OFFLINE": "Ngoài ca trực"
+    },
+    "noShop": {
+      "title": "Chưa chọn cửa hàng hoạt động",
+      "description": "Hãy tạo cửa hàng mới hoặc tham gia cửa hàng bằng mã mời để bắt đầu vận hành hệ thống.",
+      "cta": "Thiết lập cửa hàng ngay"
+    },
+    "quickActions": {
+      "openInbox": "Mở Hộp thoại Đa kênh",
+      "refresh": "Làm mới"
+    },
+    "kpis": {
+      "executed24h": "Tự động hóa thực thi (24h)",
+      "totalEvents24h": "Tổng {count} sự kiện đã kiểm định",
+      "activeRules": "Luật điều phối đang bật",
+      "savedFiltersCount": "{count} bộ lọc nội dung đã lưu",
+      "onlineAiAgents": "Local AI Agent trực tuyến",
+      "unreadInboxCount": "{count} tin nhắn chưa đọc tại Inbox",
+      "governanceProtected": "Chặn xung đột & chống lặp",
+      "cooldownMinutes": "Cửa sổ Human-Override: {minutes} phút"
+    },
+    "launchpad": {
+      "title": "6 Không Gian Quản Trị Chuyên Biệt",
+      "subtitle": "Nhấn vào từng không gian hoặc dùng phím tắt Alt+1 đến Alt+6 để chuyển trang không mất ngữ cảnh",
+      "openWorkspace": "Mở không gian quản trị"
+    },
+    "shortcuts": {
+      "title": "Lối tắt Tự Động Hóa & AI",
+      "manageRules": "Quản lý Luật điều phối (Rule Engine)",
+      "contentFilters": "Bộ lọc nội dung tùy biến (F15.9)",
+      "orderStatusMatrix": "Ma trận Trạng thái đơn ↔ Thẻ & Bot",
+      "aiAgentStudio": "Cấu hình Local AI Agent Studio"
+    },
+    "recentTraces": {
+      "title": "Nhật ký thực thi tự động hóa gần nhất",
+      "viewAll": "Xem toàn bộ nhật ký",
+      "empty": "Chưa có lượt thực thi tự động hóa nào trong phiên này."
+    }
   }
 }

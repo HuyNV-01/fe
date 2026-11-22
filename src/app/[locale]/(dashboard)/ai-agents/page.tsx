@@ -2,7 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BookOpen, Bot, KeyRound, Plus, ShieldCheck } from "lucide-react";
+import {
+  Activity,
+  BookOpen,
+  Bot,
+  KeyRound,
+  Plus,
+  Route,
+  ShieldCheck,
+  Wrench,
+} from "lucide-react";
 import {
   ContentSelect,
   GlassAlert,
@@ -21,8 +30,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import config from "@/config";
+import { Link } from "@/i18n/navigation";
 import { usePermissionStore } from "@/lib/stores/iam/use-permission-store";
 import { useBotAutomationStore } from "@/lib/stores/bot-automation/use-bot-automation-store";
+import { useAutomationOrchestrationStore } from "@/lib/stores/automation-orchestration/use-automation-orchestration-store";
 import type {
   AiAgentTransportType,
   AiSandboxToolName,
@@ -39,7 +51,28 @@ const ALL_SANDBOX_TOOLS: AiSandboxToolName[] = [
   "lookupOrderTrackingStatus",
 ];
 
-type AiPageTab = "CONNECTIONS" | "KNOWLEDGE_RAG";
+const SANDBOX_TOOL_DESCRIPTIONS: Record<AiSandboxToolName, string> = {
+  searchCatalogSku:
+    "Tìm kiếm sản phẩm, biến thể màu/size và giá bán (ẩn giá vốn)",
+  checkRealtimeWarehouseStock: "Kiểm tra tồn kho khả dụng theo từng chi nhánh",
+  recommendSizeByHeightWeight:
+    "Tư vấn size dựa theo chiều cao & cân nặng khách hàng",
+  lookupCustomerTrustScore:
+    "Tra cứu điểm tín nhiệm giao hàng & cảnh báo bom hàng",
+  calculateShippingFeeQuote:
+    "Ước tính phí vận chuyển 3PL (GHN, GHTK, ViettelPost)",
+  preparePosDraftCart: "Tạo giỏ hàng / đơn nháp POS trực tiếp trong hội thoại",
+  assignConversationTag: "Tự động gắn Thẻ hội thoại theo ngữ cảnh tư vấn",
+  lookupOrderTrackingStatus:
+    "Tra cứu hành trình vận đơn và trạng thái giao hàng OMS",
+};
+
+type AiPageTab =
+  | "CONNECTIONS"
+  | "KNOWLEDGE_RAG"
+  | "ROUTING_POLICIES"
+  | "SANDBOX_TOOLS"
+  | "TELEMETRY_TRACES";
 
 export default function AiAgentsPage() {
   const t = useTranslations("AiAgentBridge");
@@ -55,6 +88,15 @@ export default function AiAgentsPage() {
   const saveAiConnection = useBotAutomationStore((s) => s.saveAiConnection);
   const rotateAgentKey = useBotAutomationStore((s) => s.rotateAgentKey);
   const saveKnowledgeDoc = useBotAutomationStore((s) => s.saveKnowledgeDoc);
+
+  const governanceConfig = useAutomationOrchestrationStore(
+    (s) => s.governanceConfig,
+  );
+  const aiTraces = useAutomationOrchestrationStore((s) => s.traces);
+  const fetchGovernance = useAutomationOrchestrationStore(
+    (s) => s.fetchGovernance,
+  );
+  const fetchTraces = useAutomationOrchestrationStore((s) => s.fetchTraces);
 
   const [activeTab, setActiveTab] = useState<AiPageTab>("CONNECTIONS");
   const [connModalOpen, setConnModalOpen] = useState(false);
@@ -75,10 +117,11 @@ export default function AiAgentsPage() {
   const [docContent, setDocContent] = useState("");
 
   useEffect(() => {
-    if (activeShopId) {
-      fetchAiWorkspace(activeShopId);
-    }
-  }, [activeShopId, fetchAiWorkspace]);
+    if (!activeShopId) return;
+    fetchAiWorkspace(activeShopId);
+    fetchGovernance(activeShopId);
+    fetchTraces(activeShopId, { sourceType: "AI_AGENT", page: 1, limit: 30 });
+  }, [activeShopId, fetchAiWorkspace, fetchGovernance, fetchTraces]);
 
   const toggleTool = (tool: AiSandboxToolName) => {
     setSelectedTools((prev) =>
@@ -122,19 +165,7 @@ export default function AiAgentsPage() {
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
-          activeTab === "CONNECTIONS" ? (
-            <PatternButton
-              type="button"
-              variant="solid"
-              color="primary"
-              size="sm"
-              rounded="full"
-              onClick={() => setConnModalOpen(true)}
-            >
-              <Plus className="h-4 w-4 mr-1" />
-              {t("addConnection")}
-            </PatternButton>
-          ) : (
+          activeTab === "KNOWLEDGE_RAG" ? (
             <PatternButton
               type="button"
               variant="solid"
@@ -145,6 +176,18 @@ export default function AiAgentsPage() {
             >
               <Plus className="h-4 w-4 mr-1" />
               {t("addKnowledgeDoc")}
+            </PatternButton>
+          ) : (
+            <PatternButton
+              type="button"
+              variant="solid"
+              color="primary"
+              size="sm"
+              rounded="full"
+              onClick={() => setConnModalOpen(true)}
+            >
+              <Plus className="h-4 w-4 mr-1" />
+              {t("addConnection")}
             </PatternButton>
           )
         }
@@ -175,11 +218,28 @@ export default function AiAgentsPage() {
             icon: <BookOpen className="h-4 w-4" />,
             badge: knowledgeDocs.length,
           },
+          {
+            key: "ROUTING_POLICIES",
+            label: "Định tuyến & Tag-Gate",
+            icon: <Route className="h-4 w-4" />,
+          },
+          {
+            key: "SANDBOX_TOOLS",
+            label: "8 Công cụ Sandbox",
+            icon: <Wrench className="h-4 w-4" />,
+            badge: ALL_SANDBOX_TOOLS.length,
+          },
+          {
+            key: "TELEMETRY_TRACES",
+            label: "Hiệu suất & Nhật ký",
+            icon: <Activity className="h-4 w-4" />,
+            badge: aiTraces.length,
+          },
         ]}
       />
 
-      {activeTab === "CONNECTIONS" ? (
-        aiConnections.length === 0 ? (
+      {activeTab === "CONNECTIONS" &&
+        (aiConnections.length === 0 ? (
           <GlassSurfaceCard>
             <GlassEmptyState
               icon={<Bot className="h-7 w-7" />}
@@ -248,35 +308,184 @@ export default function AiAgentsPage() {
               </GlassSurfaceCard>
             ))}
           </div>
-        )
-      ) : knowledgeDocs.length === 0 ? (
-        <GlassSurfaceCard>
-          <GlassEmptyState
-            icon={<BookOpen className="h-7 w-7" />}
-            title={t("emptyDocsTitle")}
-            description={t("emptyDocsDesc")}
-          />
-        </GlassSurfaceCard>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {knowledgeDocs.map((doc) => (
-            <GlassSurfaceCard
-              key={doc.id}
-              header={
+        ))}
+
+      {activeTab === "KNOWLEDGE_RAG" &&
+        (knowledgeDocs.length === 0 ? (
+          <GlassSurfaceCard>
+            <GlassEmptyState
+              icon={<BookOpen className="h-7 w-7" />}
+              title={t("emptyDocsTitle")}
+              description={t("emptyDocsDesc")}
+            />
+          </GlassSurfaceCard>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {knowledgeDocs.map((doc) => (
+              <GlassSurfaceCard
+                key={doc.id}
+                header={
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold truncate">{doc.title}</h3>
+                    <GlassBadge variant="primary" size="sm">
+                      {doc.category}
+                    </GlassBadge>
+                  </div>
+                }
+              >
+                <p className="text-xs text-muted-foreground line-clamp-3 whitespace-pre-wrap">
+                  {doc.contentMarkdown}
+                </p>
+              </GlassSurfaceCard>
+            ))}
+          </div>
+        ))}
+
+      {activeTab === "ROUTING_POLICIES" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <GlassSurfaceCard className="p-5 space-y-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Trọng tài Human-Override & Tag-Gate AI
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Mọi yêu cầu AI Autopilot đều đi qua lớp phân xử 3 tầng của
+              AutomationArbitrationService trước khi gửi phản hồi ra kênh bán.
+            </p>
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-white/5">
+                <div className="text-[11px] text-muted-foreground">
+                  Cửa sổ Human-Override
+                </div>
+                <div className="text-lg font-bold">
+                  {governanceConfig?.humanOverrideCooldownMinutes ?? 30} phút
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-white/5">
+                <div className="text-[11px] text-muted-foreground">
+                  Thẻ chặn AI Autopilot
+                </div>
+                <div className="text-lg font-bold">
+                  {governanceConfig?.pauseAiTagIds?.length ?? 0} thẻ
+                </div>
+              </div>
+            </div>
+            <Link
+              href={config.routes.private.automationGovernance}
+              className="inline-block text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline pt-1"
+            >
+              Chỉnh sửa cấu hình phân xử & Tag-Gate →
+            </Link>
+          </GlassSurfaceCard>
+
+          <GlassSurfaceCard className="p-5 space-y-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Phạm vi định tuyến theo Agent ({aiConnections.length})
+            </h3>
+            {aiConnections.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Chưa có kết nối AI Agent nào để cấu hình định tuyến.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {aiConnections.map((conn) => (
+                  <div
+                    key={conn.id}
+                    className="p-3 rounded-xl bg-slate-100/70 dark:bg-white/5 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold truncate">{conn.name}</div>
+                      <div className="text-muted-foreground">
+                        Ngưỡng tin cậy Autopilot:{" "}
+                        {Math.round(Number(conn.confidenceThreshold) * 100)}%
+                      </div>
+                    </div>
+                    <GlassBadge
+                      variant={conn.isDefaultForShop ? "primary" : "secondary"}
+                    >
+                      {conn.isDefaultForShop ? "Mặc định" : "Phụ trợ"}
+                    </GlassBadge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </GlassSurfaceCard>
+        </div>
+      )}
+
+      {activeTab === "SANDBOX_TOOLS" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {ALL_SANDBOX_TOOLS.map((tool) => {
+            const enabledCount = aiConnections.filter((c) =>
+              c.allowedToolsJson.includes(tool),
+            ).length;
+            return (
+              <GlassSurfaceCard key={tool} className="p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold truncate">{doc.title}</h3>
-                  <GlassBadge variant="primary" size="sm">
-                    {doc.category}
+                  <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                    {tool}
+                  </span>
+                  <GlassBadge
+                    variant={enabledCount > 0 ? "success" : "secondary"}
+                  >
+                    {enabledCount} Agent được phép gọi
                   </GlassBadge>
                 </div>
-              }
-            >
-              <p className="text-xs text-muted-foreground line-clamp-3 whitespace-pre-wrap">
-                {doc.contentMarkdown}
-              </p>
-            </GlassSurfaceCard>
-          ))}
+                <p className="text-xs text-muted-foreground">
+                  {SANDBOX_TOOL_DESCRIPTIONS[tool]}
+                </p>
+              </GlassSurfaceCard>
+            );
+          })}
         </div>
+      )}
+
+      {activeTab === "TELEMETRY_TRACES" && (
+        <GlassSurfaceCard className="p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Nhật ký thực thi & chặn xung đột của Local AI Agent
+            </h3>
+            <Link
+              href={config.routes.private.automationTraces}
+              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Mở trình tra cứu toàn bộ →
+            </Link>
+          </div>
+          {aiTraces.length === 0 ? (
+            <p className="text-xs text-muted-foreground py-6 text-center">
+              Chưa có lượt thực thi AI Agent nào trong bảng truy vết.
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-200/60 dark:divide-white/10">
+              {aiTraces.map((trace) => (
+                <div
+                  key={trace.id}
+                  className="py-2.5 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-semibold truncate">
+                      {trace.sourceName}
+                    </div>
+                    <div className="text-muted-foreground truncate">
+                      {trace.triggerTopic} • {trace.correlationId} •{" "}
+                      {trace.durationMs}ms
+                    </div>
+                  </div>
+                  <GlassBadge
+                    variant={
+                      trace.decisionStatus === "EXECUTED"
+                        ? "success"
+                        : "warning"
+                    }
+                  >
+                    {trace.decisionStatus}
+                  </GlassBadge>
+                </div>
+              ))}
+            </div>
+          )}
+        </GlassSurfaceCard>
       )}
 
       <GlassModal
