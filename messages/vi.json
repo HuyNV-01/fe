@@ -3029,5 +3029,361 @@
         "CANCELLED": "Đã hủy"
       }
     }
+  },
+  "AiAgentBridge": {
+    "title": "Cầu Nối Local AI Agent & Kho Tri Thức RAG",
+    "subtitle": "Kết nối Ollama / vLLM / LM Studio qua /agent-bridge với Hộp cát 8 công cụ an toàn",
+    "addConnection": "Thêm cầu nối AI",
+    "addKnowledgeDoc": "Thêm tài liệu RAG",
+    "rotateKey": "Cấp lại Key",
+    "save": "Lưu cấu hình",
+    "cancel": "Hủy",
+    "revealedKeyTitle": "Khóa kết nối x-agent-key (Chỉ hiển thị 1 lần)",
+    "revealedKeyDesc": "Sao chép khóa này để cấu hình Local AI Agent kết nối /agent-bridge: {key}",
+    "emptyConnectionsTitle": "Chưa có cầu nối Local AI Agent",
+    "emptyConnectionsDesc": "Thêm máy chủ AI nội bộ để kích hoạt COPILOT và AUTOPILOT không tốn phí token đám mây.",
+    "emptyDocsTitle": "Chưa có tài liệu tri thức RAG",
+    "emptyDocsDesc": "Nạp bảng size, chính sách đổi trả và ưu đãi để AI tư vấn chính xác 100%.",
+    "connectionFooterMeta": "Key: {prefix}*** • Ngưỡng Autopilot: {percent}%",
+    "defaults": {
+      "connectionName": "Ollama Qwen2.5 Nội Bộ"
+    },
+    "docCategories": {
+      "policy": "Chính sách Đổi trả & Bảo hành",
+      "sizeChart": "Bảng Size & Thông số",
+      "promotion": "Khuyến mãi & Freeship",
+      "faq": "Câu hỏi thường gặp"
+    },
+    "toasts": {
+      "connectionSaved": "Đã lưu cấu hình Cầu nối Local AI Agent",
+      "keyRotated": "Đã cấp mới khóa x-agent-key thành công",
+      "knowledgeSaved": "Đã lưu tài liệu tri thức RAG"
+    },
+    "tabs": {
+      "connections": "Cầu nối Local AI",
+      "knowledgeRag": "Kho Tri Thức RAG"
+    },
+    "modal": {
+      "connectionTitle": "Cấu hình Cầu nối Local AI Agent",
+      "docTitle": "Thêm tài liệu tri thức RAG"
+    },
+    "fields": {
+      "connectionName": "Tên máy chủ AI nội bộ",
+      "transportType": "Giao thức kết nối",
+      "modelName": "Tên mô hình (VD: qwen2.5:14b-instruct)",
+      "confidenceThreshold": "Ngưỡng tự tin Autopilot (0.50 - 0.99)",
+      "sandboxTools": "Hộp cát 8 công cụ nghiệp vụ được phép gọi",
+      "isDefault": "Đặt làm AI Agent mặc định của cửa hàng",
+      "docTitle": "Tiêu đề tài liệu",
+      "docCategory": "Phân loại tri thức",
+      "docContent": "Nội dung Markdown chi tiết..."
+    },
+    "CopilotBar": {
+      "title": "Gợi ý từ Local AI Copilot",
+      "confidenceLabel": "Tự tin {percent}%",
+      "escalatedBadge": "Đã chuyển nhân viên trực ca",
+      "acceptTabHint": "Duyệt gửi (Tab)"
+    }
+  },
+  "BotAutomation": {
+    "toasts": {
+      "flowSaved": "Đã lưu kịch bản Botcake DAG Flow",
+      "sequenceCancelled": "Đã hủy chuỗi bám đuổi 24h",
+      "broadcastCreated": "Đã tạo chiến dịch Broadcast an toàn",
+      "broadcastLaunched": "Đã kích hoạt chiến dịch Broadcast với bộ điều tốc Redis",
+      "broadcastPaused": "Đã tạm dừng chiến dịch Broadcast"
+    },
+    "Flows": {
+      "title": "Trình Thiết Kế Kịch Bản Botcake Visual DAG Flow",
+      "subtitle": "Tự động ẩn/thích bình luận, Private Reply, Spintax và rẽ nhánh đa điều kiện",
+      "saveFlow": "Lưu kịch bản",
+      "savedFlows": "Kịch bản đã lưu",
+      "flowNamePlaceholder": "Tên kịch bản tự động hóa...",
+      "triggerType": "Điểm kích hoạt",
+      "activeToggle": "Kích hoạt",
+      "configureNode": "Cấu hình Node",
+      "nodeLabelPlaceholder": "Tên hiển thị của Node",
+      "autoLikeComment": "Tự động Thích bình luận",
+      "autoHideMode": "Chế độ ẩn bình luận",
+      "abortIfOrderCreated": "Tự ngắt nếu khách đã tạo đơn hàng",
+      "flowTriggerStats": "{triggerType} • {count} lượt chạy",
+      "defaults": {
+        "flowName": "Kịch bản Chốt đơn Bình luận Bài viết",
+        "triggerNodeLabel": "Bình luận chứa từ khóa giá / ib",
+        "triggerKeywords": "giá,ib,tư vấn,mua",
+        "commentNodeLabel": "Like + Ẩn SĐT + Private Reply",
+        "publicReplySpintax": "{Dạ|Vâng} {shop|em} đã {nhắn tin|inbox} cho {mình|anh/chị} rồi ạ!",
+        "privateReplySpintax": "{Chào|Em chào} anh/chị ạ, {shop|bên em} gửi thông tin chi tiết mẫu mình vừa hỏi nhé!"
+      },
+      "nodePalette": {
+        "TRIGGER": "TriggerNode (Kích hoạt)",
+        "COMMENT_ACTION": "CommentActionNode (Ẩn/Like/Private Reply)",
+        "SEND_MESSAGE": "SendMessageNode (Gửi tin Spintax)",
+        "COLLECT_INPUT": "CollectInputNode (Thu SĐT/Địa chỉ)",
+        "CONDITION_BRANCH": "ConditionBranchNode (Rẽ nhánh IF/ELSE)",
+        "DELAY_TIMER": "DelayTimerNode (Trễ thông minh)",
+        "TAG_AND_CRM_ACTION": "TagAndCrmActionNode (Gắn Tag/Điểm)",
+        "POS_CART_ACTION": "PosCartActionNode (Thêm giỏ POS)",
+        "HANDOFF": "HandoffNode (Chuyển AI/Sale)"
+      },
+      "triggers": {
+        "postComment": "Bình luận Bài viết / Reels",
+        "keywordMessage": "Từ khóa Tin nhắn Inbox",
+        "livestreamComment": "Bình luận Livestream",
+        "ctwaAdClick": "Bấm Quảng cáo CTWA",
+        "zaloOaFollow": "Quan tâm Zalo OA",
+        "orderStatusChanged": "Thay đổi Trạng thái Đơn"
+      },
+      "autoHideModes": {
+        "onlyWithPhone": "Chỉ ẩn khi có SĐT",
+        "always": "Luôn ẩn mọi bình luận",
+        "never": "Không ẩn"
+      },
+      "placeholders": {
+        "publicReplySpintax": "{Dạ|Vâng} {shop|em} đã {inbox|nhắn tin} rồi ạ!",
+        "privateReplySpintax": "Nội dung Private Reply gửi vào Messenger/IG DM...",
+        "sendMessageSpintax": "{Chào|Xin chào} anh/chị, mẫu này hiện còn đủ size S/M/L ạ!",
+        "delayMinutes": "Số phút chờ"
+      }
+    },
+    "Sequences": {
+      "title": "Chuỗi Bám Đuổi 24h & Tự Ngắt Thông Minh",
+      "subtitle": "Tự động hủy toàn bộ lịch nhắc hẹn ngay khi khách chốt đơn hoặc gắn Tag mục tiêu",
+      "emptyTitle": "Chưa có phiên bám đuổi 24h nào",
+      "emptyDesc": "Khi khách bỏ quên giỏ hàng nháp, hệ thống sẽ tự động đăng ký vào chuỗi chăm sóc.",
+      "cancelManual": "Hủy chuỗi",
+      "conversationLabel": "Hội thoại: {id}...",
+      "stepProgress": "Bước {current}/{total}",
+      "tabs": {
+        "all": "Tất cả",
+        "active": "Đang chạy",
+        "smartCancelled": "Đã tự ngắt khi chốt đơn",
+        "completed": "Hoàn tất"
+      }
+    },
+    "Broadcasts": {
+      "title": "Chiến Dịch Broadcast An Toàn & Zalo ZNS Fallback",
+      "subtitle": "Điều tốc Redis Token-Bucket 15–40 tin/phút và Cầu chì tự ngắt khi lỗi > 1.5%",
+      "createCampaign": "Tạo chiến dịch Broadcast",
+      "safetyGuardTitle": "Cơ chế Bảo vệ Fanpage Chủ động",
+      "safetyGuardDesc": "Mọi chiến dịch bắt buộc dùng Spintax và tự động tạm dừng ngay khi tỷ lệ lỗi/chặn vượt 1.5%.",
+      "emptyTitle": "Chưa có chiến dịch Broadcast",
+      "emptyDesc": "Tạo chiến dịch gửi tin chăm sóc theo phân khúc RFM kết hợp Zalo ZNS Fallback.",
+      "launch": "Chạy ngay",
+      "pause": "Tạm dừng",
+      "save": "Tạo chiến dịch",
+      "cancel": "Hủy",
+      "footerMeta": "{rate} tin/phút • ZNS Fallback: {znsCount}",
+      "defaults": {
+        "spintax": "{Chào|Xin chào} {anh/chị|bạn}, shop gửi {ưu đãi|voucher} dành riêng cho khách VIP hôm nay ạ!"
+      },
+      "badges": {
+        "totalAudience": "Tổng tệp: {count}",
+        "sentSuccess": "Thành công: {count}",
+        "failedOrBlocked": "Lỗi/Chặn: {count}"
+      },
+      "fields": {
+        "name": "Tên chiến dịch",
+        "channelId": "ID Kênh Fanpage / Zalo OA",
+        "spintax": "Nội dung Spintax bắt buộc...",
+        "rateLimit": "Tốc độ gửi (15 - 40 tin/phút)",
+        "znsTemplateId": "Mã Template Zalo ZNS dự phòng",
+        "allowZns": "Tự động chuyển sang Zalo ZNS nếu quá 24h Facebook"
+      }
+    }
+  },
+  "LivestreamConsole": {
+    "title": "Bàn Chốt Đơn Livestream Tốc Độ Cao",
+    "subtitle": "Tự động ẩn bình luận chứa SĐT < 500ms, gom giỏ phiên Live & nhả phiếu in nhiệt K80 < 1 giây",
+    "autoPrintK80": "Tự in K80 <1s",
+    "luckyWheel": "Vòng quay may mắn",
+    "emptySessionTitle": "Chưa có phiên Livestream đang hoạt động",
+    "emptySessionDesc": "Khởi tạo phiên Livestream và ghim mã cú pháp sản phẩm để bắt đầu chốt đơn tự động.",
+    "simulateComment": "Thử Comment",
+    "liveCartsTitle": "Giỏ hàng gom tự động ({count})",
+    "convertToPosOrder": "Lên đơn POS",
+    "luckyWheelModalTitle": "Vòng Quay May Mắn Trên Sóng Livestream",
+    "luckyWheelWinnerBanner": "Chúc mừng người trúng giải",
+    "spinNow": "Quay thưởng ngay",
+    "close": "Đóng",
+    "nextPrintSequence": "STT in tiếp theo: #{seq}",
+    "noPhoneYet": "Chưa có SĐT",
+    "cartSubtotal": "Tổng giỏ: {amount}đ",
+    "currencyAmount": "{amount}đ",
+    "toasts": {
+      "sessionCreated": "Đã khởi tạo phiên Livestream",
+      "syntaxUpdated": "Đã cập nhật mã ghim cú pháp Livestream",
+      "cartConverted": "Đã chuyển giỏ phiên Live thành Đơn hàng POS"
+    },
+    "defaults": {
+      "wheelKeyword": "CHIA SẺ",
+      "wheelGiftName": "Voucher Freeship + Quà Mini-game 0đ",
+      "testCustomerName": "Nguyễn Thị Lan",
+      "testCommentText": "A05 Đen M x1 0988123456"
+    },
+    "placeholders": {
+      "testCustomerName": "Tên khách",
+      "testCommentText": "Cú pháp: A05 Đen M 098...",
+      "wheelKeyword": "Từ khóa mini-game bắt buộc trong comment...",
+      "wheelGiftName": "Tên quà tặng 0đ tự cộng vào giỏ Live..."
+    },
+    "badges": {
+      "hiddenPhoneFast": "Ẩn SĐT <500ms"
+    },
+    "stats": {
+      "comments": "Bình luận",
+      "hiddenPhones": "Đã ẩn SĐT",
+      "liveCarts": "Giỏ phiên Live"
+    }
+  },
+  "ProcurementFinance": {
+    "toasts": {
+      "supplierSaved": "Đã lưu thông tin Nhà cung cấp",
+      "poCreated": "Đã tạo Đơn đặt hàng NCC (PO) kèm phân bổ Landed Cost",
+      "poReceivedMac": "Đã nhập kho PO và cập nhật Giá vốn bình quân gia quyền (MAC)",
+      "cashbookRecorded": "Đã ghi nhận phiếu Sổ quỹ thành công",
+      "adSpendSynced": "Đã đồng bộ chi phí Quảng cáo vào Báo cáo P&L"
+    },
+    "Suppliers": {
+      "title": "Quản Lý Nhà Cung Cấp & Công Nợ Phải Trả (AP)",
+      "subtitle": "Theo dõi giá trị nhập hàng và đối chiếu công nợ phải trả theo từng nhà cung cấp",
+      "addSupplier": "Thêm Nhà cung cấp",
+      "viewDebt": "Xem công nợ",
+      "payableBalance": "Số dư công nợ phải trả hiện tại",
+      "bankInfo": "Thông tin tài khoản ngân hàng",
+      "emptyTitle": "Chưa có Nhà cung cấp nào",
+      "emptyDesc": "Thêm xưởng sản xuất hoặc nhà phân phối để lập đơn nhập hàng (PO).",
+      "save": "Lưu NCC",
+      "cancel": "Hủy",
+      "payableBadge": "Công nợ: {amount}đ",
+      "totalPurchasedLabel": "Tổng nhập: {amount}đ",
+      "contactSummary": "SĐT: {phone} • Ngân hàng: {bank}",
+      "supplierCodeLabel": "Mã NCC: {code}",
+      "currencyAmount": "{amount}đ",
+      "notUpdated": "Chưa cập nhật",
+      "placeholders": {
+        "supplierCode": "Mã NCC (VD: NCC-XUONG-01)",
+        "supplierName": "Tên Xưởng / Nhà cung cấp",
+        "phone": "Số điện thoại liên hệ",
+        "bankAccountInfo": "Thông tin STK ngân hàng thanh toán"
+      }
+    },
+    "PurchaseOrders": {
+      "title": "Đơn Đặt Hàng Nhập Kho (PO) & Giá Vốn Bình Quân (MAC)",
+      "subtitle": "Tự động phân bổ Landed Cost và cập nhật giá vốn bình quân gia quyền khi nhập kho",
+      "createPo": "Tạo đơn nhập PO",
+      "receiveAndRecalcMac": "Nhập kho & Tính lại MAC",
+      "emptyTitle": "Chưa có đơn đặt hàng NCC (PO)",
+      "emptyDesc": "Tạo đơn PO mới để quản lý nhập hàng, phân bổ chi phí vận chuyển và cập nhật giá vốn.",
+      "save": "Tạo đơn PO",
+      "cancel": "Hủy",
+      "poMeta": "Kho nhập: {warehouse} • Phân bổ Landed Cost: {method}",
+      "lineCostSummary": "Giá NCC: {supplierPrice}đ • Landed Cost: {landedCost}đ",
+      "lineNewMac": "MAC mới: {mac}đ",
+      "allocationMethods": {
+        "byValue": "Theo tỷ trọng Giá trị (BY_VALUE)",
+        "byWeight": "Theo tỷ trọng Khối lượng (BY_WEIGHT)"
+      },
+      "placeholders": {
+        "selectSupplier": "Chọn Nhà cung cấp...",
+        "warehouseId": "ID Kho nhập hàng",
+        "allocationMethod": "Phương pháp phân bổ Landed Cost",
+        "shippingCost": "Phí vận chuyển lô hàng (VNĐ)",
+        "otherCost": "Phí bốc xếp / hải quan (VNĐ)",
+        "variantId": "ID Biến thể SKU",
+        "orderedQty": "Số lượng nhập",
+        "supplierUnitPrice": "Đơn giá nhập NCC"
+      }
+    },
+    "Cashbook": {
+      "title": "Sổ Quỹ Tiền Mặt / Ngân Hàng & Công Nợ 2 Đầu (AR / AP)",
+      "subtitle": "Tự động ghi nhận Phiếu Thu VietQR / Đối soát COD và quản trị chi phí vận hành",
+      "createVoucher": "Lập Phiếu Thu / Chi",
+      "currentBalance": "Tồn quỹ hiện tại",
+      "totalReceipts": "Tổng thu trong kỳ",
+      "totalPayments": "Tổng chi trong kỳ",
+      "save": "Lưu phiếu",
+      "cancel": "Hủy",
+      "currencyAmount": "{amount}đ",
+      "balanceAfterLabel": "Tồn quỹ: {amount}đ",
+      "arCarrierHeader": "Phải Thu Hãng Vận Chuyển (AR): {amount}đ",
+      "apSupplierHeader": "Phải Trả Nhà Cung Cấp (AP): {amount}đ",
+      "carrierOrderCount": "{carrier} ({count} đơn)",
+      "tabs": {
+        "cashbook": "Sổ Quỹ Thu — Chi",
+        "debtLedger": "Sổ Công Nợ AR / AP"
+      },
+      "voucherTypes": {
+        "receiptIn": "Phiếu Thu (RECEIPT_IN)",
+        "paymentOut": "Phiếu Chi (PAYMENT_OUT)"
+      },
+      "categories": {
+        "supplierPayment": "Thanh toán Nhà cung cấp",
+        "adSpend": "Chi phí Quảng cáo",
+        "salaryCommission": "Lương & Hoa hồng nhân viên",
+        "packagingCost": "Chi phí bao bì đóng gói",
+        "operatingExpense": "Mặt bằng / Điện nước / Vận hành",
+        "otherIncome": "Thu nhập khác"
+      },
+      "paymentMethods": {
+        "bankTransfer": "Chuyển khoản Ngân hàng",
+        "cash": "Tiền mặt tại quầy"
+      },
+      "placeholders": {
+        "transactionType": "Loại phiếu",
+        "category": "Danh mục thu/chi",
+        "paymentMethod": "Phương thức",
+        "amount": "Số tiền (VNĐ)",
+        "counterpartyName": "Đối tượng nộp / nhận",
+        "note": "Diễn giải chi tiết"
+      }
+    },
+    "PnlStatement": {
+      "title": "Báo Cáo Lãi Lỗ Ròng Thực Nhận 5 Trụ Cột (P&L Statement)",
+      "subtitle": "Minh bạch từng đồng doanh thu thực nhận, giá vốn MAC, chi phí Ads CIR và lợi nhuận ròng",
+      "currencyAmount": "{amount}đ",
+      "pillar1BookedGmv": "Trụ 1: Doanh thu Tạo đơn (Booked GMV)",
+      "pillar2InTransitCod": "Trụ 2: COD Đang treo trên đường",
+      "pillar3RealizedRevenue": "Trụ 3: Doanh thu Thực nhận (Đã đối soát)",
+      "pillar5RealizedNetProfit": "Trụ 5: Lợi Nhuận Ròng Thực Tế",
+      "pillar4CostBreakdownTitle": "Trụ 4: Cấu Trúc Chi Phí Toàn Diện",
+      "badges": {
+        "returnRate": "Hoàn hàng: {percent}%",
+        "netMargin": "Biên ròng: {percent}%"
+      },
+      "costs": {
+        "cogs": "Giá vốn hàng bán theo MAC (COGS)",
+        "shippingReturnLoss": "Chi phí vận chuyển bù lỗ & Phí chuyển hoàn",
+        "adSpend": "Chi phí Quảng cáo (Meta Ads + TikTok Ads)",
+        "staffCommission": "Hoa hồng nhân sự thực nhận (đã trừ hoàn)",
+        "operatingExpenses": "Chi phí vận hành & bao bì từ Sổ quỹ",
+        "totalCosts": "Tổng chi phí khấu trừ"
+      }
+    }
+  },
+  "WorkforceAnalytics": {
+    "Performance": {
+      "title": "Bảng Điểm Hiệu Suất Trực Ca & Tuân Thủ SLA Nhân Sự",
+      "subtitle": "Đo lường tỷ lệ tuân thủ SLA, hội thoại bị bỏ quên và tỷ lệ chuyển đổi đơn hàng",
+      "agentHeader": "Nhân sự: {id}... ({role})",
+      "agentStats": "Hội thoại: {handled} • Xin SĐT: {phones} • Chốt đơn: {orders}",
+      "badges": {
+        "conversionRate": "Chốt đơn: {percent}%",
+        "ghostedCount": "Bỏ quên: {count}"
+      }
+    },
+    "Commissions": {
+      "title": "Báo Cáo Hoa Hồng Đa Điểm Chạm (Estimated vs Realized)",
+      "subtitle": "Tự động chia hoa hồng giữa người xin SĐT & người chốt đơn, khấu trừ đơn hoàn",
+      "currencyAmount": "{amount}đ",
+      "splitRatioSubtitle": "Tỷ lệ chia: Xin SĐT {collectorPercent}% / Chốt đơn {closerPercent}%",
+      "agentLabel": "Nhân sự: {id}...",
+      "orderCounts": "Tổng đơn: {total} • Đã đối soát: {reconciled} • Bị hoàn: {returned}",
+      "badges": {
+        "estimated": "Tạm tính: {amount}",
+        "returnedDeduction": "Khấu trừ hoàn: -{amount}",
+        "realized": "Thực nhận: {amount}"
+      }
+    }
   }
 }
