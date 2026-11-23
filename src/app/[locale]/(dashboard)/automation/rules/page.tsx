@@ -2,19 +2,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Play, Plus, Sparkles, Trash2, Wrench } from "lucide-react";
 import {
+  ContentSelect,
   GlassAlert,
   GlassBadge,
   GlassEmptyState,
+  GlassIconButton,
   GlassModal,
   GlassSectionHeader,
   GlassSurfaceCard,
   GlassTabs,
+  ItemSelect,
   PatternButton,
   Switch,
+  TriggerSelect,
+  TruncatedText,
 } from "@/components/toolkit";
 import { Input } from "@/components/ui/input";
+import { Select, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { usePermissionStore } from "@/lib/stores/iam/use-permission-store";
 import { useAutomationOrchestrationStore } from "@/lib/stores/automation-orchestration/use-automation-orchestration-store";
@@ -27,67 +34,47 @@ import type {
   IDryRunAutomationRuleResult,
 } from "@/types/automation-orchestration";
 
-const DOMAIN_TABS: Array<{ id: string; label: string }> = [
-  { id: "ALL", label: "Tất cả" },
-  { id: "INBOX_TAG", label: "Inbox & Thẻ" },
-  { id: "BOT_FLOW", label: "Botcake Flow" },
-  { id: "AI_AGENT", label: "AI Agent" },
-  { id: "POS_ORDER_STATUS", label: "POS & Đơn hàng" },
-  { id: "CRM_LOYALTY", label: "CRM & Hạng" },
-  { id: "CONTENT_MODERATION", label: "Lọc nội dung" },
+const DOMAIN_TAB_IDS = [
+  "ALL",
+  "INBOX_TAG",
+  "BOT_FLOW",
+  "AI_AGENT",
+  "POS_ORDER_STATUS",
+  "CRM_LOYALTY",
+  "CONTENT_MODERATION",
+] as const;
+
+const TRIGGER_TOPIC_VALUES: DomainEventTopicType[] = [
+  "chat.message.inbound",
+  "tag.assigned",
+  "tag.removed",
+  "pos.draft.created",
+  "pos.order.created",
+  "pos.vietqr.paid",
+  "oms.order.status_changed",
+  "carrier.delivery.failed",
+  "oms.cod_batch.reconciled",
 ];
 
-const TRIGGER_TOPIC_OPTIONS: Array<{
-  value: DomainEventTopicType;
-  label: string;
-}> = [
-  {
-    value: "chat.message.inbound",
-    label: "Khách gửi tin nhắn / bình luận mới",
-  },
-  { value: "tag.assigned", label: "Hội thoại được gắn Thẻ (Tag)" },
-  { value: "tag.removed", label: "Hội thoại bị gỡ Thẻ (Tag)" },
-  { value: "pos.draft.created", label: "Tạo đơn nháp POS" },
-  { value: "pos.order.created", label: "Tạo đơn hàng POS thành công" },
-  { value: "pos.vietqr.paid", label: "Khách thanh toán VietQR thành công" },
-  {
-    value: "oms.order.status_changed",
-    label: "Đơn hàng chuyển trạng thái OMS",
-  },
-  {
-    value: "carrier.delivery.failed",
-    label: "Đơn vị vận chuyển báo giao thất bại",
-  },
-  { value: "oms.cod_batch.reconciled", label: "Đối soát phiên COD thành công" },
-];
-
-const ACTION_TYPE_OPTIONS: Array<{
-  value: ExtendedTagWorkflowActionType;
-  label: string;
-}> = [
-  { value: "TRIGGER_BOT_FLOW", label: "Kích hoạt kịch bản Botcake DAG" },
-  { value: "ENROLL_BOT_SEQUENCE", label: "Đưa vào chuỗi chăm sóc 24h" },
-  { value: "CANCEL_BOT_SEQUENCE", label: "Hủy chuỗi chăm sóc đang chạy" },
-  {
-    value: "SET_AI_AGENT_MODE",
-    label: "Chuyển chế độ AI (Autopilot/Copilot/Human)",
-  },
-  {
-    value: "DISPATCH_AI_AGENT_TASK",
-    label: "Giao tác vụ tư vấn cho Local AI Agent",
-  },
-  { value: "SYNC_ORDER_TAG_AND_STATUS", label: "Đồng bộ Thẻ đơn hàng POS/OMS" },
-  { value: "SEND_ZALO_ZNS_FALLBACK", label: "Gửi thông báo Zalo ZNS Fallback" },
-  { value: "AUTO_ADD_OR_REMOVE_TAGS", label: "Tự động gắn / gỡ Thẻ hội thoại" },
-  { value: "ASSIGN_AGENT_OR_TEAM", label: "Phân công nhân sự / nhóm Sale" },
-  { value: "ADD_INTERNAL_NOTE", label: "Chèn ghi chú nội bộ" },
-  { value: "SET_SNOOZE", label: "Hẹn nhắc chăm sóc lại (Snooze)" },
-  { value: "UPDATE_CUSTOMER_TIER", label: "Cập nhật hạng khách hàng CRM" },
-  { value: "ADD_LOYALTY_POINTS", label: "Cộng / trừ điểm thành viên" },
-  { value: "EMIT_SOCKET_ALERT", label: "Phát cảnh báo Realtime cho Sale" },
+const ACTION_TYPE_VALUES: ExtendedTagWorkflowActionType[] = [
+  "TRIGGER_BOT_FLOW",
+  "ENROLL_BOT_SEQUENCE",
+  "CANCEL_BOT_SEQUENCE",
+  "SET_AI_AGENT_MODE",
+  "DISPATCH_AI_AGENT_TASK",
+  "SYNC_ORDER_TAG_AND_STATUS",
+  "SEND_ZALO_ZNS_FALLBACK",
+  "AUTO_ADD_OR_REMOVE_TAGS",
+  "ASSIGN_AGENT_OR_TEAM",
+  "ADD_INTERNAL_NOTE",
+  "SET_SNOOZE",
+  "UPDATE_CUSTOMER_TIER",
+  "ADD_LOYALTY_POINTS",
+  "EMIT_SOCKET_ALERT",
 ];
 
 export default function AutomationRulesPage() {
+  const t = useTranslations("AutomationOrchestration");
   const activeShopId = usePermissionStore((s) => s.activeShopId);
   const rules = useAutomationOrchestrationStore((s) => s.rules);
   const isSubmitting = useAutomationOrchestrationStore((s) => s.isSubmitting);
@@ -192,7 +179,8 @@ export default function AutomationRulesPage() {
         base.targetSequenceFlowId = val;
         break;
       case "CANCEL_BOT_SEQUENCE":
-        base.cancelSequenceReason = val || "Hủy tự động theo luật điều phối";
+        base.cancelSequenceReason =
+          val || t("rules.defaultCancelSequenceReason");
         break;
       case "SET_AI_AGENT_MODE":
         base.aiHandlingMode = (val || "HUMAN_ONLY") as
@@ -216,7 +204,7 @@ export default function AutomationRulesPage() {
         base.alertMessage = val;
         break;
       default:
-        base.internalNoteText = val || `Thực thi tự động từ luật ${name}`;
+        base.internalNoteText = val || t("rules.defaultInternalNote", { name });
         break;
     }
     return base;
@@ -277,18 +265,28 @@ export default function AutomationRulesPage() {
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
       <GlassSectionHeader
         icon={<Sparkles className="h-5 w-5" />}
-        title="Luật Điều Phối Tự Động Hóa Đa Chiều (Rule Engine)"
-        subtitle="Thiết lập kịch bản tự động xuyên suốt Inbox, Tag, Botcake, AI Agent và POS/OMS với kiểm định chống vòng lặp"
+        title={t("rules.title")}
+        subtitle={t("rules.subtitle")}
         actions={
-          <PatternButton size="sm" rounded="full" onClick={openCreateModal}>
-            <Plus className="h-4 w-4 mr-1" />
-            Tạo luật điều phối
+          <PatternButton
+            type="button"
+            size="sm"
+            variant="solid"
+            color="primary"
+            rounded="full"
+            icon={<Plus className="w-3.5 h-3.5" />}
+            onClick={openCreateModal}
+          >
+            {t("rules.createBtn")}
           </PatternButton>
         }
       />
 
       <GlassTabs
-        items={DOMAIN_TABS.map((tab) => ({ key: tab.id, label: tab.label }))}
+        items={DOMAIN_TAB_IDS.map((tabId) => ({
+          key: tabId,
+          label: t(`rules.domains.${tabId}`),
+        }))}
         value={selectedDomain}
         onValueChange={setSelectedDomain}
       />
@@ -297,12 +295,19 @@ export default function AutomationRulesPage() {
         <GlassSurfaceCard className="p-8">
           <GlassEmptyState
             icon={<Sparkles className="h-8 w-8 text-violet-500" />}
-            title="Chưa có luật điều phối nào trong nhóm này"
-            description="Tạo luật đầu tiên để tự động liên kết Tin nhắn, Thẻ, Botcake Flow, AI Agent và Đơn hàng POS/OMS."
+            title={t("rules.emptyTitle")}
+            description={t("rules.emptyDescription")}
             action={
-              <PatternButton onClick={openCreateModal}>
-                <Plus className="h-4 w-4 mr-1" />
-                Tạo luật đầu tiên
+              <PatternButton
+                type="button"
+                size="sm"
+                variant="solid"
+                color="primary"
+                rounded="full"
+                icon={<Plus className="w-3.5 h-3.5" />}
+                onClick={openCreateModal}
+              >
+                {t("rules.createFirstBtn")}
               </PatternButton>
             }
           />
@@ -316,21 +321,24 @@ export default function AutomationRulesPage() {
             >
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-bold text-sm text-slate-900 dark:text-white">
+                  <TruncatedText className="font-bold text-sm text-slate-900 dark:text-white">
                     {rule.name}
-                  </span>
+                  </TruncatedText>
                   <GlassBadge variant="secondary">{rule.code}</GlassBadge>
                   <GlassBadge variant="info">{rule.domainGroup}</GlassBadge>
                   {rule.bypassHumanOverride && (
                     <GlassBadge variant="warning">
-                      Vượt Human-Override
+                      {t("rules.bypassOverrideBadge")}
                     </GlassBadge>
                   )}
                 </div>
                 <div className="text-xs text-slate-600 dark:text-slate-300">
-                  Sự kiện: <strong>{rule.triggerTopic}</strong> • Ưu tiên:{" "}
-                  {rule.priority} • Cooldown: {rule.cooldownSeconds}s • Đã chạy:{" "}
-                  <strong>{rule.executionCount}</strong> lần
+                  {t("rules.ruleMetaSummary", {
+                    topic: rule.triggerTopic,
+                    priority: rule.priority,
+                    cooldown: rule.cooldownSeconds,
+                    count: rule.executionCount,
+                  })}
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {(rule.actionsJson || []).map((act) => (
@@ -350,146 +358,170 @@ export default function AutomationRulesPage() {
                     }
                   }}
                 />
-                <button
+                <PatternButton
                   type="button"
+                  size="sm"
+                  variant="glass"
+                  color="success"
+                  rounded="full"
+                  icon={<Play className="w-3.5 h-3.5" />}
                   onClick={() => {
                     setDryRunTarget(rule);
                     setDryRunResult(null);
                     setSampleMessageText("");
                     setSampleOrderStatus("");
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25"
                 >
-                  <Play className="h-3.5 w-3.5" />
-                  Dry-Run
-                </button>
-                <button
-                  type="button"
+                  {t("rules.dryRunBtn")}
+                </PatternButton>
+                <GlassIconButton
+                  size="sm"
+                  variant="ghost"
+                  color="neutral"
+                  tooltip={t("rules.editTooltip")}
+                  icon={<Wrench className="w-4 h-4" />}
                   onClick={() => openEditModal(rule)}
-                  className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
-                >
-                  <Wrench className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
+                />
+                <GlassIconButton
+                  size="sm"
+                  variant="ghost"
+                  color="danger"
+                  tooltip={t("rules.deleteTooltip")}
+                  icon={<Trash2 className="w-4 h-4" />}
                   onClick={() => {
                     if (activeShopId) deleteRule(activeShopId, rule.id);
                   }}
-                  className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                />
               </div>
             </GlassSurfaceCard>
           ))}
         </div>
       )}
 
-      {/* Modal tạo / sửa luật */}
       <GlassModal
         open={editorOpen}
         onOpenChange={setEditorOpen}
         title={
           editingRule
-            ? `Chỉnh sửa luật: ${editingRule.code}`
-            : "Tạo Luật Điều Phối Tự Động Hóa Mới"
+            ? t("rules.editorModal.editTitle", { code: editingRule.code })
+            : t("rules.editorModal.createTitle")
         }
         size="lg"
       >
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Mã luật *</label>
+              <label className="text-xs font-semibold">
+                {t("rules.editorModal.codeLabel")}
+              </label>
               <Input
                 disabled={Boolean(editingRule)}
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="VD: AUTO_ZNS_DELIVERY_FAILED"
+                placeholder={t("rules.editorModal.codePlaceholder")}
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Tên luật *</label>
+              <label className="text-xs font-semibold">
+                {t("rules.editorModal.nameLabel")}
+              </label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="VD: Giao thất bại -> Gửi Zalo ZNS giải cứu"
+                placeholder={t("rules.editorModal.namePlaceholder")}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Nhóm phân hệ</label>
-              <select
+              <label className="text-xs font-semibold">
+                {t("rules.editorModal.domainGroupLabel")}
+              </label>
+              <Select
                 value={domainGroup}
-                onChange={(e) =>
-                  setDomainGroup(e.target.value as AutomationDomainGroupType)
+                onValueChange={(v) =>
+                  setDomainGroup(v as AutomationDomainGroupType)
                 }
-                className="w-full h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2.5 text-sm"
               >
-                {DOMAIN_TABS.filter((d) => d.id !== "ALL").map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
+                <TriggerSelect fluid enableGlassAnchor className="h-9 text-xs">
+                  <SelectValue />
+                </TriggerSelect>
+                <ContentSelect>
+                  {DOMAIN_TAB_IDS.filter((d) => d !== "ALL").map((d) => (
+                    <ItemSelect key={d} value={d}>
+                      {t(`rules.domains.${d}`)}
+                    </ItemSelect>
+                  ))}
+                </ContentSelect>
+              </Select>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Sự kiện kích hoạt</label>
-              <select
+              <label className="text-xs font-semibold">
+                {t("rules.editorModal.triggerTopicLabel")}
+              </label>
+              <Select
                 value={triggerTopic}
-                onChange={(e) =>
-                  setTriggerTopic(e.target.value as DomainEventTopicType)
+                onValueChange={(v) =>
+                  setTriggerTopic(v as DomainEventTopicType)
                 }
-                className="w-full h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2.5 text-sm"
               >
-                {TRIGGER_TOPIC_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                <TriggerSelect fluid enableGlassAnchor className="h-9 text-xs">
+                  <SelectValue />
+                </TriggerSelect>
+                <ContentSelect>
+                  {TRIGGER_TOPIC_VALUES.map((topic) => (
+                    <ItemSelect key={topic} value={topic}>
+                      {t(`rules.triggerTopics.${topic}`)}
+                    </ItemSelect>
+                  ))}
+                </ContentSelect>
+              </Select>
             </div>
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-semibold">
-              Từ khóa kích hoạt nhanh (tùy chọn, phân cách dấu phẩy)
+              {t("rules.editorModal.keywordsLabel")}
             </label>
             <Input
               value={keywordsText}
               onChange={(e) => setKeywordsText(e.target.value)}
-              placeholder="VD: khieu nai, hoan tien, hang loi"
+              placeholder={t("rules.editorModal.keywordsPlaceholder")}
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-semibold">
-                Hành động thực thi
+                {t("rules.editorModal.actionTypeLabel")}
               </label>
-              <select
+              <Select
                 value={actionType}
-                onChange={(e) =>
-                  setActionType(e.target.value as ExtendedTagWorkflowActionType)
+                onValueChange={(v) =>
+                  setActionType(v as ExtendedTagWorkflowActionType)
                 }
-                className="w-full h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2.5 text-sm"
               >
-                {ACTION_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                <TriggerSelect fluid enableGlassAnchor className="h-9 text-xs">
+                  <SelectValue />
+                </TriggerSelect>
+                <ContentSelect>
+                  {ACTION_TYPE_VALUES.map((act) => (
+                    <ItemSelect key={act} value={act}>
+                      {t(`rules.actionTypes.${act}`)}
+                    </ItemSelect>
+                  ))}
+                </ContentSelect>
+              </Select>
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold">
-                Tham số hành động (Flow ID / ZNS ID / Mode / Ghi chú)
+                {t("rules.editorModal.actionParamLabel")}
               </label>
               <Input
                 value={actionParamText}
                 onChange={(e) => setActionParamText(e.target.value)}
-                placeholder="Nhập tham số tương ứng với hành động đã chọn"
+                placeholder={t("rules.editorModal.actionParamPlaceholder")}
               />
             </div>
           </div>
@@ -497,7 +529,7 @@ export default function AutomationRulesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             <div className="space-y-1">
               <label className="text-xs font-semibold">
-                Độ ưu tiên (1-1000)
+                {t("rules.editorModal.priorityLabel")}
               </label>
               <Input
                 type="number"
@@ -506,7 +538,9 @@ export default function AutomationRulesPage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Cooldown (giây)</label>
+              <label className="text-xs font-semibold">
+                {t("rules.editorModal.cooldownLabel")}
+              </label>
               <Input
                 type="number"
                 value={cooldownSeconds}
@@ -514,7 +548,9 @@ export default function AutomationRulesPage() {
               />
             </div>
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-100/70 dark:bg-white/5 mt-4">
-              <span className="text-xs font-semibold">Vượt Human-Override</span>
+              <TruncatedText className="text-xs font-semibold">
+                {t("rules.bypassOverrideBadge")}
+              </TruncatedText>
               <Switch
                 checked={bypassHumanOverride}
                 onCheckedChange={setBypassHumanOverride}
@@ -523,7 +559,9 @@ export default function AutomationRulesPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold">Mô tả</label>
+            <label className="text-xs font-semibold">
+              {t("rules.editorModal.descriptionLabel")}
+            </label>
             <Textarea
               rows={2}
               value={description}
@@ -532,50 +570,62 @@ export default function AutomationRulesPage() {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setEditorOpen(false)}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300"
-            >
-              Hủy
-            </button>
             <PatternButton
-              disabled={isSubmitting || !name.trim()}
+              type="button"
+              size="sm"
+              variant="ghost"
+              color="neutral"
+              rounded="full"
+              onClick={() => setEditorOpen(false)}
+            >
+              {t("common.cancelBtn")}
+            </PatternButton>
+            <PatternButton
+              type="button"
+              size="sm"
+              variant="solid"
+              color="primary"
+              rounded="full"
+              isLoading={isSubmitting}
+              disabled={!name.trim() || (!editingRule && !code.trim())}
               onClick={handleSaveRule}
             >
-              {editingRule ? "Lưu thay đổi" : "Tạo luật"}
+              {editingRule
+                ? t("rules.editorModal.saveBtn")
+                : t("rules.editorModal.createSubmitBtn")}
             </PatternButton>
           </div>
         </div>
       </GlassModal>
 
-      {/* Modal giả lập Dry-Run */}
       <GlassModal
         open={Boolean(dryRunTarget)}
         onOpenChange={(open) => !open && setDryRunTarget(null)}
-        title={`Giả lập (Dry-Run): ${dryRunTarget?.name || ""}`}
-        description="Kiểm thử điều kiện khớp và kết quả phân xử 3 tầng mà không gửi tin nhắn thật ra bên ngoài."
+        title={t("rules.dryRunModal.title", {
+          name: dryRunTarget?.name || "",
+        })}
+        description={t("rules.dryRunModal.description")}
       >
         <div className="space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold">
-              Tin nhắn mẫu của khách hàng
+              {t("rules.dryRunModal.sampleMessageLabel")}
             </label>
             <Textarea
               rows={3}
               value={sampleMessageText}
               onChange={(e) => setSampleMessageText(e.target.value)}
-              placeholder="Nhập thử câu khách chat, VD: Shop ơi cho mình hỏi giá sỉ mã AO01 nhé"
+              placeholder={t("rules.dryRunModal.sampleMessagePlaceholder")}
             />
           </div>
           <div className="space-y-1">
             <label className="text-xs font-semibold">
-              Trạng thái đơn mẫu (nếu test luật OMS)
+              {t("rules.dryRunModal.sampleOrderStatusLabel")}
             </label>
             <Input
               value={sampleOrderStatus}
               onChange={(e) => setSampleOrderStatus(e.target.value)}
-              placeholder="VD: DELIVERY_FAILED_RESCUE hoặc CONFIRMED"
+              placeholder={t("rules.dryRunModal.sampleOrderStatusPlaceholder")}
             />
           </div>
 
@@ -584,27 +634,48 @@ export default function AutomationRulesPage() {
               variant={dryRunResult.wouldTrigger ? "success" : "warning"}
               title={
                 dryRunResult.wouldTrigger
-                  ? "KẾT QUẢ: SẼ KÍCH HOẠT THỰC THI"
-                  : `KẾT QUẢ: KHÔNG KÍCH HOẠT (${dryRunResult.arbitrationDecision})`
+                  ? t("rules.dryRunModal.resultTriggered")
+                  : t("rules.dryRunModal.resultNotTriggered", {
+                      decision: dryRunResult.arbitrationDecision,
+                    })
               }
               description={
                 dryRunResult.arbitrationReason ||
-                `Khớp Trigger: ${dryRunResult.matchedTriggerFilter ? "Có" : "Không"} • Khớp AST: ${dryRunResult.matchedConditions ? "Có" : "Không"} • Số hành động dự kiến: ${dryRunResult.plannedActions.length}`
+                t("rules.dryRunModal.resultSummary", {
+                  triggerMatched: dryRunResult.matchedTriggerFilter
+                    ? t("common.yes")
+                    : t("common.no"),
+                  astMatched: dryRunResult.matchedConditions
+                    ? t("common.yes")
+                    : t("common.no"),
+                  actionCount: dryRunResult.plannedActions.length,
+                })
               }
             />
           )}
 
           <div className="flex justify-end gap-2">
-            <button
+            <PatternButton
               type="button"
+              size="sm"
+              variant="ghost"
+              color="neutral"
+              rounded="full"
               onClick={() => setDryRunTarget(null)}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300"
             >
-              Đóng
-            </button>
-            <PatternButton disabled={isSubmitting} onClick={handleRunDryRun}>
-              <Play className="h-4 w-4 mr-1" />
-              Chạy giả lập ngay
+              {t("common.closeBtn")}
+            </PatternButton>
+            <PatternButton
+              type="button"
+              size="sm"
+              variant="solid"
+              color="primary"
+              rounded="full"
+              isLoading={isSubmitting}
+              icon={<Play className="w-3.5 h-3.5" />}
+              onClick={handleRunDryRun}
+            >
+              {t("rules.dryRunModal.runBtn")}
             </PatternButton>
           </div>
         </div>

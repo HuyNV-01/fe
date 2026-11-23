@@ -2,18 +2,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Filter, Pin, Plus, Sparkles, Trash2, Wrench } from "lucide-react";
 import {
+  ContentSelect,
   GlassBadge,
   GlassEmptyState,
+  GlassIconButton,
   GlassModal,
   GlassSectionHeader,
   GlassSurfaceCard,
   GlassTabs,
+  ItemSelect,
   PatternButton,
+  TriggerSelect,
+  TruncatedText,
 } from "@/components/toolkit";
 import { DynamicContentFilterBuilderModal } from "@/components/automation/dynamic-content-filter-builder-modal";
 import { Input } from "@/components/ui/input";
+import { Select, SelectValue } from "@/components/ui/select";
 import { usePermissionStore } from "@/lib/stores/iam/use-permission-store";
 import { useAutomationOrchestrationStore } from "@/lib/stores/automation-orchestration/use-automation-orchestration-store";
 import type {
@@ -22,14 +29,21 @@ import type {
   SavedFilterTargetScopeType,
 } from "@/types/automation-orchestration";
 
-const SCOPE_TABS: Array<{ id: SavedFilterTargetScopeType; label: string }> = [
-  { id: "INBOX", label: "Hội thoại (Inbox)" },
-  { id: "ORDERS", label: "Đơn hàng (POS/OMS)" },
-  { id: "CUSTOMERS", label: "Khách hàng (CRM)" },
-  { id: "AUTOMATION_LOGS", label: "Nhật ký tự động" },
+const SCOPE_TABS: SavedFilterTargetScopeType[] = [
+  "INBOX",
+  "ORDERS",
+  "CUSTOMERS",
+  "AUTOMATION_LOGS",
+];
+
+const PROMOTE_TRIGGER_TOPICS: DomainEventTopicType[] = [
+  "chat.message.inbound",
+  "tag.assigned",
+  "oms.order.status_changed",
 ];
 
 export default function AutomationFiltersPage() {
+  const t = useTranslations("AutomationOrchestration");
   const activeShopId = usePermissionStore((s) => s.activeShopId);
   const savedFilterViews = useAutomationOrchestrationStore(
     (s) => s.savedFilterViews,
@@ -81,7 +95,9 @@ export default function AutomationFiltersPage() {
           isEnabled: true,
           internalNoteText:
             noteText.trim() ||
-            `Khớp tự động với bộ lọc nội dung "${promoteTarget.name}"`,
+            t("filters.promoteModal.defaultInternalNote", {
+              name: promoteTarget.name,
+            }),
         },
       ],
     });
@@ -94,25 +110,31 @@ export default function AutomationFiltersPage() {
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
       <GlassSectionHeader
         icon={<Filter className="h-5 w-5" />}
-        title="Bộ Lọc Nội Dung & Chế Độ Xem Tùy Biến (F15.9)"
-        subtitle="Người bán tự cấu hình tiêu chí lọc nội dung tiếng Việt không dấu, Regex an toàn, ghim lên Tab Inbox và chuyển 1 chạm sang Luật tự động"
+        title={t("filters.title")}
+        subtitle={t("filters.subtitle")}
         actions={
           <PatternButton
+            type="button"
             size="sm"
+            variant="solid"
+            color="primary"
             rounded="full"
+            icon={<Plus className="w-3.5 h-3.5" />}
             onClick={() => {
               setEditingView(null);
               setBuilderOpen(true);
             }}
           >
-            <Plus className="h-4 w-4 mr-1" />
-            Tạo bộ lọc nội dung
+            {t("filters.createBtn")}
           </PatternButton>
         }
       />
 
       <GlassTabs
-        items={SCOPE_TABS.map((t) => ({ key: t.id, label: t.label }))}
+        items={SCOPE_TABS.map((scope) => ({
+          key: scope,
+          label: t(`scopes.${scope}`),
+        }))}
         value={activeScope}
         onValueChange={(v) => setActiveScope(v as SavedFilterTargetScopeType)}
       />
@@ -121,17 +143,22 @@ export default function AutomationFiltersPage() {
         <GlassSurfaceCard className="p-8">
           <GlassEmptyState
             icon={<Filter className="h-8 w-8 text-sky-500" />}
-            title="Chưa có bộ lọc nội dung nào trong phạm vi này"
-            description="Tạo bộ lọc đầu tiên để phân loại hội thoại hỏi giá sỉ, khiếu nại gấp hoặc khách đã gửi bill chuyển khoản."
+            title={t("filters.emptyTitle")}
+            description={t("filters.emptyDescription")}
             action={
               <PatternButton
+                type="button"
+                size="sm"
+                variant="solid"
+                color="primary"
+                rounded="full"
+                icon={<Plus className="w-3.5 h-3.5" />}
                 onClick={() => {
                   setEditingView(null);
                   setBuilderOpen(true);
                 }}
               >
-                <Plus className="h-4 w-4 mr-1" />
-                Tạo bộ lọc đầu tiên
+                {t("filters.createFirstBtn")}
               </PatternButton>
             }
           />
@@ -146,13 +173,20 @@ export default function AutomationFiltersPage() {
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    <TruncatedText
+                      as="h3"
+                      className="text-sm font-bold text-slate-900 dark:text-white"
+                    >
                       {view.name}
-                    </h3>
+                    </TruncatedText>
                     {view.description && (
-                      <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">
+                      <TruncatedText
+                        as="p"
+                        lines={2}
+                        className="text-xs text-slate-500 mt-0.5"
+                      >
                         {view.description}
-                      </p>
+                      </TruncatedText>
                     )}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -160,7 +194,9 @@ export default function AutomationFiltersPage() {
                       {view.visibilityScope}
                     </GlassBadge>
                     {view.isPinnedToTabBar && (
-                      <GlassBadge variant="success">Đã ghim</GlassBadge>
+                      <GlassBadge variant="success">
+                        {t("filters.pinnedBadge")}
+                      </GlassBadge>
                     )}
                   </div>
                 </div>
@@ -183,35 +219,48 @@ export default function AutomationFiltersPage() {
                   )}
                   {view.linkedAutomationRuleId && (
                     <GlassBadge variant="warning">
-                      Đã liên kết Rule tự động
+                      {t("filters.linkedRuleBadge")}
                     </GlassBadge>
                   )}
                 </div>
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/60 dark:border-white/10">
-                <button
+                <PatternButton
                   type="button"
+                  size="sm"
+                  variant="ghost"
+                  color="primary"
+                  rounded="full"
+                  className="h-7 px-2.5 text-xs text-violet-600 dark:text-violet-400"
+                  icon={<Sparkles className="w-3.5 h-3.5" />}
                   onClick={() => {
                     setPromoteTarget(view);
                     setRuleCode(
                       `RULE_FILTER_${view.id.slice(0, 6).toUpperCase()}`,
                     );
-                    setRuleName(`Tự động từ bộ lọc: ${view.name}`);
+                    setRuleName(
+                      t("filters.promoteModal.defaultRuleName", {
+                        name: view.name,
+                      }),
+                    );
                     setNoteText("");
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Chuyển thành Luật tự động
-                </button>
+                  {t("filters.promoteBtn")}
+                </PatternButton>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    title={
-                      view.isPinnedToTabBar ? "Bỏ ghim Tab" : "Ghim lên Tab"
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <GlassIconButton
+                    size="sm"
+                    variant={view.isPinnedToTabBar ? "glass" : "ghost"}
+                    color={view.isPinnedToTabBar ? "success" : "neutral"}
+                    tooltip={
+                      view.isPinnedToTabBar
+                        ? t("filters.unpinTooltip")
+                        : t("filters.pinTooltip")
                     }
+                    icon={<Pin className="w-3.5 h-3.5" />}
                     onClick={() => {
                       if (activeShopId) {
                         updateSavedFilterView(activeShopId, view.id, {
@@ -219,35 +268,30 @@ export default function AutomationFiltersPage() {
                         });
                       }
                     }}
-                    className={`p-1.5 rounded-lg transition-colors ${
-                      view.isPinnedToTabBar
-                        ? "bg-emerald-500/15 text-emerald-600"
-                        : "text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10"
-                    }`}
-                  >
-                    <Pin className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
+                  />
+                  <GlassIconButton
+                    size="sm"
+                    variant="ghost"
+                    color="neutral"
+                    tooltip={t("filters.editTooltip")}
+                    icon={<Wrench className="w-3.5 h-3.5" />}
                     onClick={() => {
                       setEditingView(view);
                       setBuilderOpen(true);
                     }}
-                    className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
-                  >
-                    <Wrench className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
+                  />
+                  <GlassIconButton
+                    size="sm"
+                    variant="ghost"
+                    color="danger"
+                    tooltip={t("filters.deleteTooltip")}
+                    icon={<Trash2 className="w-3.5 h-3.5" />}
                     onClick={() => {
                       if (activeShopId) {
                         deleteSavedFilterView(activeShopId, view.id);
                       }
                     }}
-                    className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  />
                 </div>
               </div>
             </GlassSurfaceCard>
@@ -268,66 +312,82 @@ export default function AutomationFiltersPage() {
       <GlassModal
         open={Boolean(promoteTarget)}
         onOpenChange={(open) => !open && setPromoteTarget(null)}
-        title="Chuyển Bộ lọc Nội dung thành Luật Tự Động Hóa"
-        description="Toàn bộ cây điều kiện AST của bộ lọc sẽ được kế thừa trực tiếp vào Automation Rule mới."
+        title={t("filters.promoteModal.title")}
+        description={t("filters.promoteModal.description")}
       >
         <div className="space-y-3">
           <div className="space-y-1">
-            <label className="text-xs font-semibold">Mã luật mới *</label>
+            <label className="text-xs font-semibold">
+              {t("filters.promoteModal.ruleCodeLabel")}
+            </label>
             <Input
               value={ruleCode}
               onChange={(e) => setRuleCode(e.target.value)}
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold">Tên luật tự động</label>
+            <label className="text-xs font-semibold">
+              {t("filters.promoteModal.ruleNameLabel")}
+            </label>
             <Input
               value={ruleName}
               onChange={(e) => setRuleName(e.target.value)}
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold">Sự kiện kích hoạt</label>
-            <select
+            <label className="text-xs font-semibold">
+              {t("filters.promoteModal.triggerTopicLabel")}
+            </label>
+            <Select
               value={triggerTopic}
-              onChange={(e) =>
-                setTriggerTopic(e.target.value as DomainEventTopicType)
-              }
-              className="w-full h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2.5 text-sm"
+              onValueChange={(v) => setTriggerTopic(v as DomainEventTopicType)}
             >
-              <option value="chat.message.inbound">
-                Tin nhắn / bình luận khách mới
-              </option>
-              <option value="tag.assigned">Khi hội thoại được gắn Thẻ</option>
-              <option value="oms.order.status_changed">
-                Khi đơn hàng chuyển trạng thái
-              </option>
-            </select>
+              <TriggerSelect fluid enableGlassAnchor className="h-9 text-xs">
+                <SelectValue />
+              </TriggerSelect>
+              <ContentSelect>
+                {PROMOTE_TRIGGER_TOPICS.map((topic) => (
+                  <ItemSelect key={topic} value={topic}>
+                    {t(`filters.promoteModal.topics.${topic}`)}
+                  </ItemSelect>
+                ))}
+              </ContentSelect>
+            </Select>
           </div>
           <div className="space-y-1">
             <label className="text-xs font-semibold">
-              Ghi chú nội bộ chèn tự động khi khớp
+              {t("filters.promoteModal.noteLabel")}
             </label>
             <Input
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
-              placeholder="VD: Khách thuộc phân khúc bộ lọc ưu tiên..."
+              placeholder={t("filters.promoteModal.notePlaceholder")}
             />
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setPromoteTarget(null)}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300"
-            >
-              Hủy
-            </button>
             <PatternButton
-              disabled={isSubmitting || !ruleCode.trim()}
+              type="button"
+              size="sm"
+              variant="ghost"
+              color="neutral"
+              rounded="full"
+              onClick={() => setPromoteTarget(null)}
+            >
+              {t("common.cancelBtn")}
+            </PatternButton>
+            <PatternButton
+              type="button"
+              size="sm"
+              variant="solid"
+              color="primary"
+              rounded="full"
+              isLoading={isSubmitting}
+              disabled={!ruleCode.trim()}
+              icon={<Sparkles className="w-3.5 h-3.5" />}
               onClick={handlePromote}
             >
-              Chuyển thành Luật ngay
+              {t("filters.promoteModal.submitBtn")}
             </PatternButton>
           </div>
         </div>

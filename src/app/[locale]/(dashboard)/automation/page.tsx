@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import {
   Activity,
   ArrowRight,
@@ -8,6 +9,7 @@ import {
   Filter,
   GitBranch,
   RefreshCw,
+  RotateCcw,
   ShieldAlert,
   Sparkles,
   Tags,
@@ -18,6 +20,7 @@ import {
   GlassSectionHeader,
   GlassSurfaceCard,
   PatternButton,
+  TruncatedText,
 } from "@/components/toolkit";
 import config from "@/config";
 import { Link } from "@/i18n/navigation";
@@ -48,12 +51,14 @@ function decisionVariant(
 }
 
 export default function AutomationOverviewPage() {
+  const t = useTranslations("AutomationOrchestration");
   const activeShopId = usePermissionStore((s) => s.activeShopId);
   const overview = useAutomationOrchestrationStore((s) => s.overview);
   const traces = useAutomationOrchestrationStore((s) => s.traces);
   const isLoadingOverview = useAutomationOrchestrationStore(
     (s) => s.isLoadingOverview,
   );
+  const isSubmitting = useAutomationOrchestrationStore((s) => s.isSubmitting);
   const fetchOverview = useAutomationOrchestrationStore((s) => s.fetchOverview);
   const fetchTraces = useAutomationOrchestrationStore((s) => s.fetchTraces);
   const replayTrace = useAutomationOrchestrationStore((s) => s.replayTrace);
@@ -78,66 +83,69 @@ export default function AutomationOverviewPage() {
 
   const modules = [
     {
-      title: "Luật Điều Phối Đa Chiều (Rule Engine)",
-      description:
-        "Kết nối sự kiện Tin nhắn, Gắn/Gỡ Thẻ, Đơn POS, VietQR và 3PL sang chuỗi hành động tự động có Dry-Run.",
+      title: t("overview.modules.rules.title"),
+      description: t("overview.modules.rules.description"),
       href: config.routes.private.automationRules,
       icon: Sparkles,
-      badge: `${overview?.activeRules ?? 0} luật bật`,
+      badge: t("overview.modules.rules.badge", {
+        count: overview?.activeRules ?? 0,
+      }),
       color: "text-violet-600",
     },
     {
-      title: "Phân Xử 3 Tầng & Ma Trận 14 Trạng Thái Đơn",
-      description:
-        "Cấu hình Human-Override Cooldown, Tag-Gate chặn Bot/AI và đồng bộ 2 chiều Trạng thái đơn POS ↔ Thẻ.",
+      title: t("overview.modules.governance.title"),
+      description: t("overview.modules.governance.description"),
       href: config.routes.private.automationGovernance,
       icon: ShieldAlert,
-      badge: `${overview?.governanceConfig?.humanOverrideCooldownMinutes ?? 30} phút`,
+      badge: t("overview.modules.governance.badge", {
+        minutes: overview?.governanceConfig?.humanOverrideCooldownMinutes ?? 30,
+      }),
       color: "text-amber-600",
     },
     {
-      title: "Bộ Lọc Nội Dung Tùy Biến (F15.9)",
-      description:
-        "Người bán tự tạo bộ lọc từ khóa tiếng Việt không dấu, Regex an toàn, cảm xúc và chuyển 1 chạm sang Luật tự động.",
+      title: t("overview.modules.filters.title"),
+      description: t("overview.modules.filters.description"),
       href: config.routes.private.automationFilters,
       icon: Filter,
-      badge: `${overview?.totalSavedFilterViews ?? 0} bộ lọc`,
+      badge: t("overview.modules.filters.badge", {
+        count: overview?.totalSavedFilterViews ?? 0,
+      }),
       color: "text-sky-600",
     },
     {
-      title: "Nhật Ký Truy Vết Nhân Quả (Execution Traces)",
-      description:
-        "Theo dõi từng lượt chạy tự động hóa theo Correlation ID, kiểm tra dữ liệu đã khử PII và chạy lại (Replay).",
+      title: t("overview.modules.traces.title"),
+      description: t("overview.modules.traces.description"),
       href: config.routes.private.automationTraces,
       icon: Activity,
-      badge: `${traces24h?.total ?? 0} lượt / 24h`,
+      badge: t("overview.modules.traces.badge", {
+        count: traces24h?.total ?? 0,
+      }),
       color: "text-emerald-600",
     },
     {
-      title: "Kịch Bản Botcake Visual DAG & Chuỗi 24h",
-      description:
-        "Thiết kế luồng hội thoại kéo thả, tự động hủy chuỗi khi chốt đơn hoặc gắn thẻ mục tiêu, fallback Zalo ZNS.",
+      title: t("overview.modules.botFlows.title"),
+      description: t("overview.modules.botFlows.description"),
       href: config.routes.private.botFlows,
       icon: GitBranch,
-      badge: "Botcake",
+      badge: t("overview.modules.botFlows.badge"),
       color: "text-indigo-600",
     },
     {
-      title: "Local AI Agent Studio (5 Tab)",
-      description:
-        "Quản trị kết nối LLM nội bộ, kho tri thức RAG, chính sách định tuyến, 8 công cụ Sandbox và telemetry.",
+      title: t("overview.modules.aiAgents.title"),
+      description: t("overview.modules.aiAgents.description"),
       href: config.routes.private.aiAgents,
       icon: Bot,
-      badge: `${overview?.onlineAiAgents ?? 0} trực tuyến`,
+      badge: t("overview.modules.aiAgents.badge", {
+        count: overview?.onlineAiAgents ?? 0,
+      }),
       color: "text-cyan-600",
     },
     {
-      title: "Quản Trị Thẻ & Tag Workflow (+7 Hành Động)",
-      description:
-        "Gắn hoặc gỡ thẻ tự động kích hoạt Bot Flow, chuyển chế độ AI Agent, đồng bộ thẻ đơn POS và gửi Zalo ZNS.",
+      title: t("overview.modules.tags.title"),
+      description: t("overview.modules.tags.description"),
       href: config.routes.private.settingsTags,
       icon: Tags,
-      badge: "17 hành động",
+      badge: t("overview.modules.tags.badge"),
       color: "text-rose-600",
     },
   ];
@@ -146,88 +154,105 @@ export default function AutomationOverviewPage() {
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
       <GlassSectionHeader
         icon={<Workflow className="h-5 w-5" />}
-        title="Trung Tâm Điều Phối Tự Động Hóa (Automation Command Center)"
-        subtitle="Hợp nhất Tag Workflow, Rule Engine, Botcake DAG, Local AI Agent và POS/OMS trên một trục sự kiện thống nhất"
+        title={t("overview.title")}
+        subtitle={t("overview.subtitle")}
         actions={
           <div className="flex items-center gap-2">
             <Link href={config.routes.private.automationRules}>
-              <PatternButton size="sm" rounded="full">
-                <Sparkles className="h-4 w-4 mr-1" />
-                Tạo luật mới
+              <PatternButton
+                type="button"
+                size="sm"
+                variant="solid"
+                color="primary"
+                rounded="full"
+                icon={<Sparkles className="w-3.5 h-3.5" />}
+              >
+                {t("overview.createRuleBtn")}
               </PatternButton>
             </Link>
-            <button
+            <PatternButton
               type="button"
+              size="sm"
+              variant="glass"
+              color="neutral"
+              rounded="full"
+              isLoading={isLoadingOverview}
+              icon={
+                <RefreshCw
+                  className={cn(
+                    "w-3.5 h-3.5",
+                    isLoadingOverview && "animate-spin",
+                  )}
+                />
+              }
               onClick={handleRefresh}
-              disabled={isLoadingOverview}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/70 dark:bg-white/10 border border-slate-200/70 dark:border-white/15"
             >
-              <RefreshCw
-                className={cn(
-                  "h-3.5 w-3.5",
-                  isLoadingOverview && "animate-spin",
-                )}
-              />
-              Làm mới
-            </button>
+              {t("overview.refreshBtn")}
+            </PatternButton>
           </div>
         }
       />
 
-      {/* 4 KPI tổng quan */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <GlassSurfaceCard className="p-4 space-y-1">
-          <div className="text-xs font-semibold text-slate-500">
-            Thực thi thành công (24h)
-          </div>
+          <TruncatedText className="text-xs font-semibold text-slate-500">
+            {t("overview.kpis.executedTitle")}
+          </TruncatedText>
           <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
             {traces24h?.executed ?? 0}
           </div>
-          <div className="text-xs text-slate-500">
-            Lỗi / Lỗi một phần: {traces24h?.failed ?? 0}
-          </div>
+          <TruncatedText className="text-xs text-slate-500">
+            {t("overview.kpis.failedSummary", {
+              count: traces24h?.failed ?? 0,
+            })}
+          </TruncatedText>
         </GlassSurfaceCard>
 
         <GlassSurfaceCard className="p-4 space-y-1">
-          <div className="text-xs font-semibold text-slate-500">
-            Trọng tài đã bảo vệ (24h)
-          </div>
+          <TruncatedText className="text-xs font-semibold text-slate-500">
+            {t("overview.kpis.protectedTitle")}
+          </TruncatedText>
           <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
             {blockedTotal}
           </div>
-          <div className="text-xs text-slate-500">
-            Sale tiếp quản: {traces24h?.blockedHumanOverride ?? 0} • Tag-Gate:{" "}
-            {traces24h?.blockedTagGate ?? 0}
-          </div>
+          <TruncatedText className="text-xs text-slate-500">
+            {t("overview.kpis.protectedSummary", {
+              humanCount: traces24h?.blockedHumanOverride ?? 0,
+              tagGateCount: traces24h?.blockedTagGate ?? 0,
+            })}
+          </TruncatedText>
         </GlassSurfaceCard>
 
         <GlassSurfaceCard className="p-4 space-y-1">
-          <div className="text-xs font-semibold text-slate-500">
-            Luật & Bộ lọc đang hoạt động
-          </div>
+          <TruncatedText className="text-xs font-semibold text-slate-500">
+            {t("overview.kpis.activeRulesTitle")}
+          </TruncatedText>
           <div className="text-2xl font-bold text-violet-600 dark:text-violet-400">
             {overview?.activeRules ?? 0} / {overview?.totalRules ?? 0}
           </div>
-          <div className="text-xs text-slate-500">
-            Bộ lọc nội dung lưu trữ: {overview?.totalSavedFilterViews ?? 0}
-          </div>
+          <TruncatedText className="text-xs text-slate-500">
+            {t("overview.kpis.savedFiltersSummary", {
+              count: overview?.totalSavedFilterViews ?? 0,
+            })}
+          </TruncatedText>
         </GlassSurfaceCard>
 
         <GlassSurfaceCard className="p-4 space-y-1">
-          <div className="text-xs font-semibold text-slate-500">
-            Local AI Agent trực tuyến
-          </div>
+          <TruncatedText className="text-xs font-semibold text-slate-500">
+            {t("overview.kpis.onlineAiTitle")}
+          </TruncatedText>
           <div className="text-2xl font-bold text-sky-600 dark:text-sky-400">
             {overview?.onlineAiAgents ?? 0} / {overview?.totalAiAgents ?? 0}
           </div>
-          <div className="text-xs text-slate-500">
-            Ngưỡng đệ quy tối đa:{" "}
-            {overview?.governanceConfig?.maxAutomationRecursionDepth ?? 3} tầng
-          </div>
+          <TruncatedText className="text-xs text-slate-500">
+            {t("overview.kpis.recursionDepthSummary", {
+              depth:
+                overview?.governanceConfig?.maxAutomationRecursionDepth ?? 3,
+            })}
+          </TruncatedText>
         </GlassSurfaceCard>
       </div>
 
-      {/* Lưới điều hướng 7 phân hệ tự động hóa */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {modules.map((mod) => {
           const Icon = mod.icon;
@@ -243,43 +268,49 @@ export default function AutomationOverviewPage() {
                   </div>
                   <GlassBadge variant="info">{mod.badge}</GlassBadge>
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <TruncatedText
+                  as="h3"
+                  className="text-sm font-bold text-slate-900 dark:text-white"
+                >
                   {mod.title}
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                </TruncatedText>
+                <TruncatedText
+                  as="p"
+                  lines={3}
+                  className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                >
                   {mod.description}
-                </p>
+                </TruncatedText>
               </div>
               <Link
                 href={mod.href}
                 className="inline-flex items-center justify-between text-xs font-semibold text-blue-600 dark:text-blue-400 pt-2 border-t border-slate-200/60 dark:border-white/10 hover:underline"
               >
-                <span>Mở trang quản trị</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <TruncatedText>{t("overview.openModuleLink")}</TruncatedText>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </Link>
             </GlassSurfaceCard>
           );
         })}
       </div>
 
-      {/* Nhật ký thực thi mới nhất */}
       <GlassSurfaceCard className="p-5 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Activity className="h-4 w-4 text-emerald-500" />
-            10 lượt điều phối gần nhất
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 min-w-0">
+            <Activity className="h-4 w-4 text-emerald-500 shrink-0" />
+            <TruncatedText>{t("overview.recentTracesTitle")}</TruncatedText>
           </h3>
           <Link
             href={config.routes.private.automationTraces}
-            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline shrink-0"
           >
-            Xem chi tiết toàn bộ
+            {t("overview.viewAllTracesLink")}
           </Link>
         </div>
 
         {traces.length === 0 ? (
           <p className="text-xs text-slate-500 py-6 text-center">
-            Chưa có bản ghi thực thi nào được ghi nhận cho cửa hàng này.
+            {t("overview.emptyTraces")}
           </p>
         ) : (
           <div className="divide-y divide-slate-200/60 dark:divide-white/10">
@@ -289,26 +320,32 @@ export default function AutomationOverviewPage() {
                 className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-slate-900 dark:text-white truncate">
+                  <TruncatedText className="font-semibold text-slate-900 dark:text-white">
                     {trace.sourceName}
-                  </div>
-                  <div className="text-slate-500 truncate">
+                  </TruncatedText>
+                  <TruncatedText className="text-slate-500">
                     {trace.triggerTopic} • {trace.correlationId} •{" "}
                     {trace.durationMs}ms
-                  </div>
+                  </TruncatedText>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <GlassBadge variant={decisionVariant(trace.decisionStatus)}>
                     {trace.decisionStatus}
                   </GlassBadge>
                   {trace.sourceType === "RULE" && activeShopId && (
-                    <button
+                    <PatternButton
                       type="button"
+                      size="sm"
+                      variant="glass"
+                      color="info"
+                      rounded="full"
+                      className="h-7 px-2.5 text-xs"
+                      disabled={isSubmitting}
+                      icon={<RotateCcw className="w-3 h-3" />}
                       onClick={() => replayTrace(activeShopId, trace.id)}
-                      className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-blue-500/15 text-slate-700 dark:text-slate-200 font-semibold"
                     >
-                      Chạy lại
-                    </button>
+                      {t("overview.replayBtn")}
+                    </PatternButton>
                   )}
                 </div>
               </div>

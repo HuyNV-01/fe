@@ -2,15 +2,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Eye, Filter, Plus, Sparkles, Trash2 } from "lucide-react";
 import {
+  ContentSelect,
   GlassAlert,
   GlassBadge,
+  GlassIconButton,
   GlassModal,
+  ItemSelect,
   PatternButton,
   Switch,
+  TriggerSelect,
+  TruncatedText,
 } from "@/components/toolkit";
 import { Input } from "@/components/ui/input";
+import { Select, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useAutomationOrchestrationStore } from "@/lib/stores/automation-orchestration/use-automation-orchestration-store";
 import type {
@@ -25,59 +32,70 @@ import type {
   SavedFilterVisibilityScopeType,
 } from "@/types/automation-orchestration";
 
-const INTENT_OPTIONS: Array<{ code: string; label: string }> = [
-  { code: "PRICE_INQUIRY", label: "Hỏi giá" },
-  { code: "WHOLESALE_INQUIRY", label: "Hỏi mua sỉ / CTV" },
-  { code: "COMPLAINT_REFUND", label: "Khiếu nại / Hoàn tiền" },
-  { code: "SHIPPING_TRACKING", label: "Hỏi vận đơn" },
-  { code: "ORDER_CONFIRM", label: "Chốt đơn" },
-  { code: "BANK_TRANSFER_PROOF", label: "Báo đã chuyển khoản" },
-  { code: "STOCK_CHECK", label: "Kiểm tra tồn kho / size" },
+const INTENT_CODES = [
+  "PRICE_INQUIRY",
+  "WHOLESALE_INQUIRY",
+  "COMPLAINT_REFUND",
+  "SHIPPING_TRACKING",
+  "ORDER_CONFIRM",
+  "BANK_TRANSFER_PROOF",
+  "STOCK_CHECK",
+] as const;
+
+const SENTIMENT_CODES: ContentSentimentBandType[] = [
+  "URGENT_ANGER",
+  "NEGATIVE",
+  "NEUTRAL",
+  "POSITIVE",
 ];
 
-const SENTIMENT_OPTIONS: Array<{
-  code: ContentSentimentBandType;
-  label: string;
-}> = [
-  { code: "URGENT_ANGER", label: "Bức xúc khẩn cấp" },
-  { code: "NEGATIVE", label: "Tiêu cực" },
-  { code: "NEUTRAL", label: "Trung tính" },
-  { code: "POSITIVE", label: "Tích cực" },
+const TARGET_SCOPE_OPTIONS: SavedFilterTargetScopeType[] = [
+  "INBOX",
+  "ORDERS",
+  "CUSTOMERS",
+  "AUTOMATION_LOGS",
 ];
 
-const FIELD_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: "message.text", label: "Nội dung tin nhắn" },
-  { value: "content.intents", label: "Ý định phát hiện (Intent)" },
-  { value: "content.sentimentBand", label: "Cảm xúc hội thoại" },
-  { value: "conversation.channelType", label: "Kênh bán hàng" },
-  { value: "conversation.activeTagIds", label: "Thẻ hội thoại đang gắn" },
-  { value: "conversation.hasPhoneCollected", label: "Đã có SĐT" },
-  { value: "conversation.hasOrderCreated", label: "Đã tạo đơn POS" },
-  { value: "order.status", label: "Trạng thái đơn hàng" },
-  { value: "order.totalAmount", label: "Tổng tiền đơn hàng" },
-  { value: "customer.tier", label: "Hạng khách hàng CRM" },
+const VISIBILITY_SCOPE_OPTIONS: SavedFilterVisibilityScopeType[] = [
+  "PERSONAL",
+  "TEAM",
+  "SHOP_GLOBAL",
 ];
 
-const OPERATOR_OPTIONS: Array<{
-  value: ContentFilterOperatorType;
-  label: string;
-}> = [
-  { value: "CONTAINS_ANY", label: "Chứa bất kỳ từ khóa" },
-  { value: "CONTAINS_ALL", label: "Chứa tất cả từ khóa" },
-  { value: "NOT_CONTAINS", label: "Không chứa từ khóa" },
-  { value: "EXACT_PHRASE", label: "Khớp chính xác cụm từ" },
-  { value: "STARTS_WITH", label: "Bắt đầu bằng" },
-  { value: "REGEX_SAFE", label: "Biểu thức Regex an toàn" },
-  { value: "EQUALS", label: "Bằng (=)" },
-  { value: "IN_ANY", label: "Thuộc danh sách (Bất kỳ)" },
-  { value: "NOT_IN", label: "Không thuộc danh sách" },
-  { value: "IS_TRUE", label: "Đúng (True)" },
-  { value: "IS_FALSE", label: "Sai (False)" },
-  { value: "GTE", label: "Lớn hơn hoặc bằng (>=)" },
-  { value: "LTE", label: "Nhỏ hơn hoặc bằng (<=)" },
+const MATCH_MODE_OPTIONS: Array<
+  "CONTAINS_ANY" | "CONTAINS_ALL" | "EXACT_PHRASE"
+> = ["CONTAINS_ANY", "CONTAINS_ALL", "EXACT_PHRASE"];
+
+const FIELD_VALUES = [
+  "message.text",
+  "content.intents",
+  "content.sentimentBand",
+  "conversation.channelType",
+  "conversation.activeTagIds",
+  "conversation.hasPhoneCollected",
+  "conversation.hasOrderCreated",
+  "order.status",
+  "order.totalAmount",
+  "customer.tier",
+] as const;
+
+const OPERATOR_VALUES: ContentFilterOperatorType[] = [
+  "CONTAINS_ANY",
+  "CONTAINS_ALL",
+  "NOT_CONTAINS",
+  "EXACT_PHRASE",
+  "STARTS_WITH",
+  "REGEX_SAFE",
+  "EQUALS",
+  "IN_ANY",
+  "NOT_IN",
+  "IS_TRUE",
+  "IS_FALSE",
+  "GTE",
+  "LTE",
 ];
 
-// Kiểm tra nhanh Regex chống ReDoS ngay trên trình duyệt trước khi gửi lên Backend
+// Client-side ReDoS guard before dispatching custom regex patterns to backend
 const UNSAFE_REGEX_CLIENT_PATTERN =
   /(\([^)]*[+*?][^)]*\)[+*?]|\(\?<=|\(\?<!|\\[1-9]|\[[^\]]*\][+*]{2,})/;
 
@@ -98,6 +116,7 @@ export function DynamicContentFilterBuilderModal({
   editingView = null,
   onSaved,
 }: DynamicContentFilterBuilderModalProps) {
+  const t = useTranslations("AutomationOrchestration");
   const createSavedFilterView = useAutomationOrchestrationStore(
     (s) => s.createSavedFilterView,
   );
@@ -220,13 +239,11 @@ export function DynamicContentFilterBuilderModal({
       return true;
     }
     if (pattern.length > 120) {
-      setRegexError("Biểu thức Regex tối đa 120 ký tự để chống quá tải ReDoS.");
+      setRegexError(t("filterBuilder.regexTooLongError"));
       return false;
     }
     if (UNSAFE_REGEX_CLIENT_PATTERN.test(pattern)) {
-      setRegexError(
-        "Regex chứa nhóm lặp lồng nhau không an toàn (nguy cơ ReDoS).",
-      );
+      setRegexError(t("filterBuilder.regexUnsafeError"));
       return false;
     }
     try {
@@ -234,7 +251,7 @@ export function DynamicContentFilterBuilderModal({
       setRegexError(null);
       return true;
     } catch {
-      setRegexError("Cú pháp Regex không hợp lệ.");
+      setRegexError(t("filterBuilder.regexSyntaxError"));
       return false;
     }
   };
@@ -383,68 +400,114 @@ export function DynamicContentFilterBuilderModal({
     setConditions((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  const booleanFlags = [
+    {
+      key: "requirePhonePattern",
+      label: t("filterBuilder.flags.requirePhonePattern"),
+      checked: requirePhonePattern,
+      onChange: setRequirePhonePattern,
+    },
+    {
+      key: "requireAddressPattern",
+      label: t("filterBuilder.flags.requireAddressPattern"),
+      checked: requireAddressPattern,
+      onChange: setRequireAddressPattern,
+    },
+    {
+      key: "requireImageAttachment",
+      label: t("filterBuilder.flags.requireImageAttachment"),
+      checked: requireImageAttachment,
+      onChange: setRequireImageAttachment,
+    },
+    {
+      key: "requireExternalLink",
+      label: t("filterBuilder.flags.requireExternalLink"),
+      checked: requireExternalLink,
+      onChange: setRequireExternalLink,
+    },
+    {
+      key: "requireSkuMention",
+      label: t("filterBuilder.flags.requireSkuMention"),
+      checked: requireSkuMention,
+      onChange: setRequireSkuMention,
+    },
+  ];
+
   return (
     <GlassModal
       open={open}
       onOpenChange={onOpenChange}
       title={
         editingView
-          ? "Chỉnh sửa Bộ lọc Nội dung Tùy biến"
-          : "Tạo Bộ lọc Nội dung & Chế độ xem Tùy biến (F15.9)"
+          ? t("filterBuilder.editTitle")
+          : t("filterBuilder.createTitle")
       }
-      description="Tự cấu hình tiêu chí lọc từ khóa tiếng Việt không dấu, Regex an toàn, ý định AI, cảm xúc và điều kiện đa chiều AND/OR/NOT."
+      description={t("filterBuilder.description")}
       size="lg"
     >
       <div className="space-y-5 max-h-[72vh] overflow-y-auto pr-1">
-        {/* Thông tin chung */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Tên bộ lọc *
+              {t("filterBuilder.nameLabel")}
             </label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="VD: Khách hỏi sỉ chưa có đơn POS"
+              placeholder={t("filterBuilder.namePlaceholder")}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Phạm vi lọc
+                {t("filterBuilder.targetScopeLabel")}
               </label>
-              <select
+              <Select
                 value={targetScope}
                 disabled={Boolean(editingView)}
-                onChange={(e) =>
-                  setTargetScope(e.target.value as SavedFilterTargetScopeType)
+                onValueChange={(v) =>
+                  setTargetScope(v as SavedFilterTargetScopeType)
                 }
-                className="w-full h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2.5 text-sm"
               >
-                <option value="INBOX">Hội thoại (Inbox)</option>
-                <option value="ORDERS">Đơn hàng (POS/OMS)</option>
-                <option value="CUSTOMERS">Khách hàng (CRM)</option>
-                <option value="AUTOMATION_LOGS">Nhật ký tự động</option>
-              </select>
+                <TriggerSelect
+                  fluid
+                  enableGlassAnchor
+                  disabled={Boolean(editingView)}
+                  className="h-9 text-xs"
+                >
+                  <SelectValue />
+                </TriggerSelect>
+                <ContentSelect>
+                  {TARGET_SCOPE_OPTIONS.map((scope) => (
+                    <ItemSelect key={scope} value={scope}>
+                      {t(`scopes.${scope}`)}
+                    </ItemSelect>
+                  ))}
+                </ContentSelect>
+              </Select>
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Quyền hiển thị
+                {t("filterBuilder.visibilityScopeLabel")}
               </label>
-              <select
+              <Select
                 value={visibilityScope}
-                onChange={(e) =>
-                  setVisibilityScope(
-                    e.target.value as SavedFilterVisibilityScopeType,
-                  )
+                onValueChange={(v) =>
+                  setVisibilityScope(v as SavedFilterVisibilityScopeType)
                 }
-                className="w-full h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2.5 text-sm"
               >
-                <option value="PERSONAL">Cá nhân</option>
-                <option value="TEAM">Theo nhóm Sale</option>
-                <option value="SHOP_GLOBAL">Toàn cửa hàng</option>
-              </select>
+                <TriggerSelect fluid enableGlassAnchor className="h-9 text-xs">
+                  <SelectValue />
+                </TriggerSelect>
+                <ContentSelect>
+                  {VISIBILITY_SCOPE_OPTIONS.map((vis) => (
+                    <ItemSelect key={vis} value={vis}>
+                      {t(`filterBuilder.visibilityScopes.${vis}`)}
+                    </ItemSelect>
+                  ))}
+                </ContentSelect>
+              </Select>
             </div>
           </div>
         </div>
@@ -452,19 +515,19 @@ export function DynamicContentFilterBuilderModal({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
           <div className="sm:col-span-2 space-y-1">
             <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Mô tả nghiệp vụ
+              {t("filterBuilder.descriptionLabel")}
             </label>
             <Textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ghi chú mục đích sử dụng của chế độ xem này cho đội vận hành..."
+              placeholder={t("filterBuilder.descriptionPlaceholder")}
             />
           </div>
           <div className="flex items-center justify-between p-3 rounded-xl bg-slate-100/70 dark:bg-white/5 border border-slate-200/60 dark:border-white/10">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Ghim lên thanh Tab
-            </span>
+            <TruncatedText className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              {t("filterBuilder.pinToTabBarLabel")}
+            </TruncatedText>
             <Switch
               checked={isPinnedToTabBar}
               onCheckedChange={setIsPinnedToTabBar}
@@ -472,15 +535,18 @@ export function DynamicContentFilterBuilderModal({
           </div>
         </div>
 
-        {/* Khối tiêu chí lọc nội dung nâng cao */}
         <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <Filter className="w-4 h-4 text-blue-600" />
-              Tiêu chí lọc nội dung hội thoại
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 min-w-0">
+              <Filter className="w-4 h-4 text-blue-600 shrink-0" />
+              <TruncatedText>
+                {t("filterBuilder.contentMatcherSectionTitle")}
+              </TruncatedText>
             </h4>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500">Bỏ dấu tiếng Việt</span>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-xs text-slate-500">
+                {t("filterBuilder.accentInsensitiveLabel")}
+              </span>
               <Switch
                 checked={accentInsensitive}
                 onCheckedChange={setAccentInsensitive}
@@ -491,51 +557,54 @@ export function DynamicContentFilterBuilderModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2 space-y-1">
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Từ khóa bao gồm (phân cách bằng dấu phẩy)
+                {t("filterBuilder.keywordsLabel")}
               </label>
               <Input
                 value={keywordsText}
                 onChange={(e) => setKeywordsText(e.target.value)}
-                placeholder="VD: gia si, lay si, ctv, nhap hang"
+                placeholder={t("filterBuilder.keywordsPlaceholder")}
               />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Chế độ khớp
+                {t("filterBuilder.matchModeLabel")}
               </label>
-              <select
+              <Select
                 value={matchMode}
-                onChange={(e) =>
+                onValueChange={(v) =>
                   setMatchMode(
-                    e.target.value as
-                      | "CONTAINS_ANY"
-                      | "CONTAINS_ALL"
-                      | "EXACT_PHRASE",
+                    v as "CONTAINS_ANY" | "CONTAINS_ALL" | "EXACT_PHRASE",
                   )
                 }
-                className="w-full h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2.5 text-sm"
               >
-                <option value="CONTAINS_ANY">Chứa bất kỳ từ nào</option>
-                <option value="CONTAINS_ALL">Chứa đồng thời tất cả</option>
-                <option value="EXACT_PHRASE">Khớp chính xác cụm từ</option>
-              </select>
+                <TriggerSelect fluid enableGlassAnchor className="h-9 text-xs">
+                  <SelectValue />
+                </TriggerSelect>
+                <ContentSelect>
+                  {MATCH_MODE_OPTIONS.map((mode) => (
+                    <ItemSelect key={mode} value={mode}>
+                      {t(`filterBuilder.matchModes.${mode}`)}
+                    </ItemSelect>
+                  ))}
+                </ContentSelect>
+              </Select>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Từ khóa loại trừ (NOT)
+                {t("filterBuilder.excludeKeywordsLabel")}
               </label>
               <Input
                 value={excludeKeywordsText}
                 onChange={(e) => setExcludeKeywordsText(e.target.value)}
-                placeholder="VD: spam, quang cao, tuyen dung"
+                placeholder={t("filterBuilder.excludeKeywordsPlaceholder")}
               />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Biểu thức Regex an toàn (tối đa 120 ký tự)
+                {t("filterBuilder.safeRegexLabel")}
               </label>
               <Input
                 value={safeRegexPattern}
@@ -543,7 +612,7 @@ export function DynamicContentFilterBuilderModal({
                   setSafeRegexPattern(e.target.value);
                   validateRegexInput(e.target.value);
                 }}
-                placeholder="VD: ^(A|B)[0-9]{2,4}$"
+                placeholder={t("filterBuilder.safeRegexPlaceholder")}
               />
             </div>
           </div>
@@ -551,32 +620,31 @@ export function DynamicContentFilterBuilderModal({
           {regexError && (
             <GlassAlert
               variant="danger"
-              title="Cảnh báo Regex không an toàn"
+              title={t("filterBuilder.regexWarningTitle")}
               description={regexError}
             />
           )}
 
-          {/* Intent & Sentiment */}
           <div className="space-y-2">
             <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Ý định khách hàng (Intent)
+              {t("filterBuilder.intentsLabel")}
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {INTENT_OPTIONS.map((item) => {
-                const active = selectedIntents.includes(item.code);
+              {INTENT_CODES.map((intentCode) => {
+                const active = selectedIntents.includes(intentCode);
                 return (
-                  <button
-                    key={item.code}
+                  <PatternButton
+                    key={intentCode}
                     type="button"
-                    onClick={() => toggleIntent(item.code)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
-                      active
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "bg-white/70 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/15"
-                    }`}
+                    size="sm"
+                    variant={active ? "solid" : "outline"}
+                    color={active ? "info" : "neutral"}
+                    rounded="full"
+                    className="h-7 px-2.5 text-xs"
+                    onClick={() => toggleIntent(intentCode)}
                   >
-                    {item.label}
-                  </button>
+                    {t(`filterBuilder.intents.${intentCode}`)}
+                  </PatternButton>
                 );
               })}
             </div>
@@ -584,62 +652,36 @@ export function DynamicContentFilterBuilderModal({
 
           <div className="space-y-2">
             <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Mức cảm xúc (Sentiment)
+              {t("filterBuilder.sentimentsLabel")}
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {SENTIMENT_OPTIONS.map((item) => {
-                const active = selectedSentiments.includes(item.code);
+              {SENTIMENT_CODES.map((sentCode) => {
+                const active = selectedSentiments.includes(sentCode);
                 return (
-                  <button
-                    key={item.code}
+                  <PatternButton
+                    key={sentCode}
                     type="button"
-                    onClick={() => toggleSentiment(item.code)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
-                      active
-                        ? "bg-amber-600 text-white border-amber-600"
-                        : "bg-white/70 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/15"
-                    }`}
+                    size="sm"
+                    variant={active ? "solid" : "outline"}
+                    color={active ? "warning" : "neutral"}
+                    rounded="full"
+                    className="h-7 px-2.5 text-xs"
+                    onClick={() => toggleSentiment(sentCode)}
                   >
-                    {item.label}
-                  </button>
+                    {t(`filterBuilder.sentiments.${sentCode}`)}
+                  </PatternButton>
                 );
               })}
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-            {[
-              {
-                label: "Có chứa SĐT",
-                checked: requirePhonePattern,
-                onChange: setRequirePhonePattern,
-              },
-              {
-                label: "Có chứa địa chỉ",
-                checked: requireAddressPattern,
-                onChange: setRequireAddressPattern,
-              },
-              {
-                label: "Có ảnh đính kèm",
-                checked: requireImageAttachment,
-                onChange: setRequireImageAttachment,
-              },
-              {
-                label: "Có đường dẫn ngoài",
-                checked: requireExternalLink,
-                onChange: setRequireExternalLink,
-              },
-              {
-                label: "Có nhắc mã SKU",
-                checked: requireSkuMention,
-                onChange: setRequireSkuMention,
-              },
-            ].map((flag) => (
+            {booleanFlags.map((flag) => (
               <label
-                key={flag.label}
+                key={flag.key}
                 className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/70 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 text-xs"
               >
-                <span>{flag.label}</span>
+                <TruncatedText>{flag.label}</TruncatedText>
                 <Switch
                   checked={flag.checked}
                   onCheckedChange={flag.onChange}
@@ -649,41 +691,56 @@ export function DynamicContentFilterBuilderModal({
           </div>
         </div>
 
-        {/* Cây điều kiện AST AND/OR/NOT */}
         <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-violet-600" />
-              Biểu thức điều kiện nâng cao (AST)
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 min-w-0">
+              <Sparkles className="w-4 h-4 text-violet-600 shrink-0" />
+              <TruncatedText>
+                {t("filterBuilder.astSectionTitle")}
+              </TruncatedText>
             </h4>
-            <div className="flex items-center gap-2">
-              <select
+            <div className="flex items-center gap-2 flex-wrap">
+              <Select
                 value={logic}
-                onChange={(e) => setLogic(e.target.value as "AND" | "OR")}
-                className="h-8 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2 text-xs font-semibold"
+                onValueChange={(v) => setLogic(v as "AND" | "OR")}
               >
-                <option value="AND">Thỏa mãn TẤT CẢ (AND)</option>
-                <option value="OR">Thỏa mãn BẤT KỲ (OR)</option>
-              </select>
+                <TriggerSelect
+                  enableGlassAnchor
+                  size="sm"
+                  className="h-8 text-xs font-semibold"
+                >
+                  <SelectValue />
+                </TriggerSelect>
+                <ContentSelect>
+                  <ItemSelect value="AND">
+                    {t("filterBuilder.logicAnd")}
+                  </ItemSelect>
+                  <ItemSelect value="OR">
+                    {t("filterBuilder.logicOr")}
+                  </ItemSelect>
+                </ContentSelect>
+              </Select>
               <label className="flex items-center gap-1.5 text-xs">
-                <span>Phủ định (NOT)</span>
+                <span>{t("filterBuilder.negateLabel")}</span>
                 <Switch checked={negate} onCheckedChange={setNegate} />
               </label>
-              <button
+              <PatternButton
                 type="button"
+                size="sm"
+                variant="solid"
+                color="info"
+                rounded="full"
+                icon={<Plus className="w-3.5 h-3.5" />}
                 onClick={addConditionRow}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700"
               >
-                <Plus className="w-3.5 h-3.5" />
-                Thêm điều kiện
-              </button>
+                {t("filterBuilder.addConditionBtn")}
+              </PatternButton>
             </div>
           </div>
 
           {conditions.length === 0 ? (
             <p className="text-xs text-slate-500">
-              Chưa có dòng điều kiện AST bổ sung (bộ lọc sẽ dùng các tiêu chí
-              nội dung ở trên).
+              {t("filterBuilder.emptyConditionsHint")}
             </p>
           ) : (
             <div className="space-y-2">
@@ -692,34 +749,54 @@ export function DynamicContentFilterBuilderModal({
                   key={`${row.field}-${idx}`}
                   className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
                 >
-                  <select
-                    value={row.field}
-                    onChange={(e) =>
-                      updateConditionRow(idx, { field: e.target.value })
-                    }
-                    className="sm:col-span-4 h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2 text-xs"
-                  >
-                    {FIELD_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={row.operator}
-                    onChange={(e) =>
-                      updateConditionRow(idx, {
-                        operator: e.target.value as ContentFilterOperatorType,
-                      })
-                    }
-                    className="sm:col-span-3 h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2 text-xs"
-                  >
-                    {OPERATOR_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="sm:col-span-4">
+                    <Select
+                      value={row.field}
+                      onValueChange={(v) =>
+                        updateConditionRow(idx, { field: v })
+                      }
+                    >
+                      <TriggerSelect
+                        fluid
+                        enableGlassAnchor
+                        className="h-9 text-xs"
+                      >
+                        <SelectValue />
+                      </TriggerSelect>
+                      <ContentSelect>
+                        {FIELD_VALUES.map((fieldVal) => (
+                          <ItemSelect key={fieldVal} value={fieldVal}>
+                            {t(`filterBuilder.fields.${fieldVal}`)}
+                          </ItemSelect>
+                        ))}
+                      </ContentSelect>
+                    </Select>
+                  </div>
+                  <div className="sm:col-span-3">
+                    <Select
+                      value={row.operator}
+                      onValueChange={(v) =>
+                        updateConditionRow(idx, {
+                          operator: v as ContentFilterOperatorType,
+                        })
+                      }
+                    >
+                      <TriggerSelect
+                        fluid
+                        enableGlassAnchor
+                        className="h-9 text-xs"
+                      >
+                        <SelectValue />
+                      </TriggerSelect>
+                      <ContentSelect>
+                        {OPERATOR_VALUES.map((opVal) => (
+                          <ItemSelect key={opVal} value={opVal}>
+                            {t(`filterBuilder.operators.${opVal}`)}
+                          </ItemSelect>
+                        ))}
+                      </ContentSelect>
+                    </Select>
+                  </div>
                   <Input
                     className="sm:col-span-4 h-9 text-xs"
                     disabled={
@@ -733,60 +810,80 @@ export function DynamicContentFilterBuilderModal({
                     onChange={(e) =>
                       updateConditionRow(idx, { value: e.target.value })
                     }
-                    placeholder="Giá trị so sánh..."
+                    placeholder={t("filterBuilder.valuePlaceholder")}
                   />
-                  <button
-                    type="button"
-                    onClick={() => removeConditionRow(idx)}
-                    className="sm:col-span-1 h-9 flex items-center justify-center rounded-lg text-rose-500 hover:bg-rose-500/10"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="sm:col-span-1 flex justify-center">
+                    <GlassIconButton
+                      size="sm"
+                      variant="ghost"
+                      color="danger"
+                      tooltip={t("filterBuilder.removeConditionTooltip")}
+                      icon={<Trash2 className="w-4 h-4" />}
+                      onClick={() => removeConditionRow(idx)}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </div>
 
-        {/* Kết quả xem trước */}
         {previewResult && (
           <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3">
             <div className="text-xs text-emerald-800 dark:text-emerald-200">
-              Khớp <strong>{previewResult.matchedCount}</strong> /{" "}
-              {previewResult.scannedCount} bản ghi gần nhất của cửa hàng.
+              {t("filterBuilder.previewSummary", {
+                matched: previewResult.matchedCount,
+                scanned: previewResult.scannedCount,
+              })}
             </div>
             <GlassBadge variant="success">
-              {previewResult.matchedCount} kết quả
+              {t("filterBuilder.previewResultBadge", {
+                count: previewResult.matchedCount,
+              })}
             </GlassBadge>
           </div>
         )}
 
-        {/* Thanh hành động */}
         <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-white/10">
-          <button
+          <PatternButton
             type="button"
+            size="sm"
+            variant="glass"
+            color="neutral"
+            rounded="full"
+            isLoading={isPreviewing}
+            loadingText={t("filterBuilder.previewingBtn")}
+            disabled={Boolean(regexError)}
+            icon={<Eye className="w-3.5 h-3.5" />}
             onClick={handlePreview}
-            disabled={isPreviewing || Boolean(regexError)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-800 dark:text-white"
           >
-            <Eye className="w-4 h-4" />
-            {isPreviewing ? "Đang quét thử..." : "Xem trước số kết quả"}
-          </button>
+            {t("filterBuilder.previewBtn")}
+          </PatternButton>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
-            >
-              Hủy
-            </button>
             <PatternButton
               type="button"
-              disabled={!name.trim() || Boolean(regexError) || isSubmitting}
+              size="sm"
+              variant="ghost"
+              color="neutral"
+              rounded="full"
+              onClick={() => onOpenChange(false)}
+            >
+              {t("common.cancelBtn")}
+            </PatternButton>
+            <PatternButton
+              type="button"
+              size="sm"
+              variant="solid"
+              color="primary"
+              rounded="full"
+              isLoading={isSubmitting}
+              disabled={!name.trim() || Boolean(regexError)}
               onClick={handleSave}
             >
-              {editingView ? "Cập nhật bộ lọc" : "Lưu bộ lọc"}
+              {editingView
+                ? t("filterBuilder.updateBtn")
+                : t("filterBuilder.saveBtn")}
             </PatternButton>
           </div>
         </div>

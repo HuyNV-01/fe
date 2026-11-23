@@ -2,38 +2,47 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Save, ShieldAlert, Tags } from "lucide-react";
 import {
+  ContentSelect,
   GlassBadge,
   GlassSectionHeader,
   GlassSurfaceCard,
+  ItemSelect,
   PatternButton,
   Switch,
+  TriggerSelect,
+  TruncatedText,
 } from "@/components/toolkit";
 import { Input } from "@/components/ui/input";
+import { Select, SelectValue } from "@/components/ui/select";
 import { usePermissionStore } from "@/lib/stores/iam/use-permission-store";
 import { useTagStore } from "@/lib/stores/tags/use-tag-store";
 import { useAutomationOrchestrationStore } from "@/lib/stores/automation-orchestration/use-automation-orchestration-store";
 import type { IOrderStatusTagMappingRule } from "@/types/automation-orchestration";
 
-const ORDER_STATUS_ROWS: Array<{ code: string; label: string }> = [
-  { code: "DRAFT", label: "Đơn nháp (DRAFT)" },
-  { code: "PENDING_PRICE_APPROVAL", label: "Chờ duyệt giá / chiết khấu" },
-  { code: "WAITING_DEPOSIT", label: "Chờ khách chuyển cọc" },
-  { code: "CONFIRMED", label: "Đã chốt đơn (CONFIRMED)" },
-  { code: "WAITING_PACKING", label: "Chờ đóng gói kho" },
-  { code: "PACKED_READY_TO_SHIP", label: "Đã đóng gói chờ lấy hàng" },
-  { code: "HANDED_TO_CARRIER", label: "Đã bàn giao đơn vị vận chuyển" },
-  { code: "IN_TRANSIT", label: "Đang giao hàng (IN_TRANSIT)" },
-  { code: "DELIVERY_FAILED_RESCUE", label: "Giao thất bại — Cần giải cứu" },
-  { code: "DELIVERED", label: "Đã giao thành công" },
-  { code: "DELIVERED_RECONCILED", label: "Đã đối soát COD hoàn tất" },
-  { code: "RETURNING", label: "Đang chuyển hoàn về kho" },
-  { code: "RETURNED_RESTOCKED", label: "Đã nhận hoàn & nhập lại kho" },
-  { code: "CANCELLED", label: "Đơn đã hủy (CANCELLED)" },
-];
+const NONE_TAG_SENTINEL = "__NONE__";
+
+const ORDER_STATUS_CODES = [
+  "DRAFT",
+  "PENDING_PRICE_APPROVAL",
+  "WAITING_DEPOSIT",
+  "CONFIRMED",
+  "WAITING_PACKING",
+  "PACKED_READY_TO_SHIP",
+  "HANDED_TO_CARRIER",
+  "IN_TRANSIT",
+  "DELIVERY_FAILED_RESCUE",
+  "DELIVERED",
+  "DELIVERED_RECONCILED",
+  "RETURNING",
+  "RETURNED_RESTOCKED",
+  "CANCELLED",
+] as const;
 
 export default function AutomationGovernancePage() {
+  const t = useTranslations("AutomationOrchestration");
   const activeShopId = usePermissionStore((s) => s.activeShopId);
   const tags = useTagStore((s) => s.tags);
   const fetchShopTags = useTagStore((s) => s.fetchShopTags);
@@ -116,31 +125,36 @@ export default function AutomationGovernancePage() {
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
       <GlassSectionHeader
         icon={<ShieldAlert className="h-5 w-5" />}
-        title="Phân Xử 3 Tầng & Ma Trận 14 Trạng Thái Đơn POS/OMS"
-        subtitle="Kiểm soát Human-Override Cooldown, Tag-Gate chặn Bot/AI và tự động đồng bộ Thẻ hội thoại theo trạng thái đơn"
+        title={t("governance.title")}
+        subtitle={t("governance.subtitle")}
         actions={
           <PatternButton
+            type="button"
             size="sm"
+            variant="solid"
+            color="primary"
             rounded="full"
-            disabled={isSubmitting}
+            isLoading={isSubmitting}
+            icon={<Save className="w-3.5 h-3.5" />}
             onClick={handleSave}
           >
-            <Save className="h-4 w-4 mr-1" />
-            Lưu cấu hình phân xử
+            {t("governance.saveBtn")}
           </PatternButton>
         }
       />
 
-      {/* Cấu hình trọng tài 3 tầng */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <GlassSurfaceCard className="p-5 space-y-4">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            1. Cửa sổ Human-Override & Ngưỡng chống lặp đệ quy
-          </h3>
+          <TruncatedText
+            as="h3"
+            className="text-sm font-bold text-slate-900 dark:text-white"
+          >
+            {t("governance.cooldownSectionTitle")}
+          </TruncatedText>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Human-Override Cooldown (phút)
+                {t("governance.cooldownMinutesLabel")}
               </label>
               <Input
                 type="number"
@@ -150,12 +164,12 @@ export default function AutomationGovernancePage() {
                 onChange={(e) => setCooldownMinutes(e.target.value)}
               />
               <p className="text-[11px] text-slate-500">
-                Tạm dừng Bot & AI Autopilot khi Sale vừa gửi tin thủ công.
+                {t("governance.cooldownMinutesHint")}
               </p>
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Độ sâu đệ quy tối đa (1–5)
+                {t("governance.maxDepthLabel")}
               </label>
               <Input
                 type="number"
@@ -165,34 +179,39 @@ export default function AutomationGovernancePage() {
                 onChange={(e) => setMaxDepth(e.target.value)}
               />
               <p className="text-[11px] text-slate-500">
-                Tự động cắt chuỗi nếu luật A kích hoạt luật B lặp quá ngưỡng.
+                {t("governance.maxDepthHint")}
               </p>
             </div>
           </div>
         </GlassSurfaceCard>
 
         <GlassSurfaceCard className="p-5 space-y-4">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-            <Tags className="h-4 w-4 text-rose-500" />
-            2. Tag-Gate (Thẻ chặn Botcake & AI Agent)
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 min-w-0">
+            <Tags className="h-4 w-4 text-rose-500 shrink-0" />
+            <TruncatedText>{t("governance.tagGateSectionTitle")}</TruncatedText>
           </h3>
 
           <div className="space-y-2">
             <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Thẻ tạm dừng Botcake Flow
+              {t("governance.pauseBotTagsLabel")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {tags.length === 0 ? (
                 <span className="text-xs text-slate-400">
-                  Chưa có Thẻ nào trong cửa hàng.
+                  {t("governance.emptyTags")}
                 </span>
               ) : (
                 tags.map((tag) => {
                   const active = pauseBotTagIds.includes(tag.id);
                   return (
-                    <button
+                    <PatternButton
                       key={`bot-${tag.id}`}
                       type="button"
+                      size="sm"
+                      variant={active ? "solid" : "outline"}
+                      color={active ? "danger" : "neutral"}
+                      rounded="full"
+                      className="h-7 px-2.5 text-xs"
                       onClick={() =>
                         toggleTagInList(
                           tag.id,
@@ -200,14 +219,9 @@ export default function AutomationGovernancePage() {
                           setPauseBotTagIds,
                         )
                       }
-                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
-                        active
-                          ? "bg-rose-600 text-white border-rose-600"
-                          : "bg-white/70 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/15"
-                      }`}
                     >
                       {tag.name}
-                    </button>
+                    </PatternButton>
                   );
                 })
               )}
@@ -216,26 +230,26 @@ export default function AutomationGovernancePage() {
 
           <div className="space-y-2">
             <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Thẻ tạm dừng Local AI Agent Autopilot
+              {t("governance.pauseAiTagsLabel")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {tags.map((tag) => {
                 const active = pauseAiTagIds.includes(tag.id);
                 return (
-                  <button
+                  <PatternButton
                     key={`ai-${tag.id}`}
                     type="button"
+                    size="sm"
+                    variant={active ? "solid" : "outline"}
+                    color={active ? "warning" : "neutral"}
+                    rounded="full"
+                    className="h-7 px-2.5 text-xs"
                     onClick={() =>
                       toggleTagInList(tag.id, pauseAiTagIds, setPauseAiTagIds)
                     }
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
-                      active
-                        ? "bg-amber-600 text-white border-amber-600"
-                        : "bg-white/70 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/15"
-                    }`}
                   >
                     {tag.name}
-                  </button>
+                  </PatternButton>
                 );
               })}
             </div>
@@ -243,80 +257,103 @@ export default function AutomationGovernancePage() {
         </GlassSurfaceCard>
       </div>
 
-      {/* Ma trận 14 trạng thái đơn POS/OMS <-> Thẻ & Bot/ZNS */}
       <GlassSurfaceCard className="p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              3. Ma trận đồng bộ 14 Trạng thái Đơn hàng POS/OMS ↔ Thẻ & Kịch bản
-            </h3>
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <TruncatedText
+              as="h3"
+              className="text-sm font-bold text-slate-900 dark:text-white"
+            >
+              {t("governance.matrixSectionTitle")}
+            </TruncatedText>
             <p className="text-xs text-slate-500 mt-0.5">
-              Khi đơn hàng chuyển trạng thái, hệ thống tự động gắn/gỡ Thẻ hội
-              thoại, cập nhật Thẻ đơn POS (`orderTagsJson`) và gửi Zalo ZNS.
+              {t("governance.matrixSectionDesc")}
             </p>
           </div>
-          <GlassBadge variant="info">14 Trạng thái</GlassBadge>
+          <GlassBadge variant="info" className="shrink-0">
+            {t("governance.statusCountBadge", {
+              count: ORDER_STATUS_CODES.length,
+            })}
+          </GlassBadge>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200/70 dark:border-white/10 text-slate-500">
-                <th className="py-2 pr-3">Trạng thái đơn</th>
-                <th className="py-2 px-2">Bật</th>
-                <th className="py-2 px-2">Gắn Thẻ hội thoại (Tag ID)</th>
-                <th className="py-2 px-2">Nhãn Thẻ đơn POS</th>
-                <th className="py-2 px-2">Bot Flow ID</th>
-                <th className="py-2 pl-2">Zalo ZNS Template ID</th>
+                <th className="py-2 pr-3">{t("governance.colStatus")}</th>
+                <th className="py-2 px-2">{t("governance.colEnabled")}</th>
+                <th className="py-2 px-2">{t("governance.colTagId")}</th>
+                <th className="py-2 px-2">{t("governance.colOrderTag")}</th>
+                <th className="py-2 px-2">{t("governance.colBotFlowId")}</th>
+                <th className="py-2 pl-2">
+                  {t("governance.colZnsTemplateId")}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/50 dark:divide-white/10">
-              {ORDER_STATUS_ROWS.map((row) => {
-                const rule = statusMap[row.code] || {};
+              {ORDER_STATUS_CODES.map((statusCode) => {
+                const rule = statusMap[statusCode] || {};
+                const selectedTagValue =
+                  rule.addTagIds?.[0] || NONE_TAG_SENTINEL;
                 return (
-                  <tr key={row.code}>
+                  <tr key={statusCode}>
                     <td className="py-2.5 pr-3 font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
-                      {row.label}
+                      <TruncatedText>
+                        {t(`governance.orderStatuses.${statusCode}`)}
+                      </TruncatedText>
                     </td>
                     <td className="py-2.5 px-2">
                       <Switch
                         checked={rule.isEnabled !== false}
                         onCheckedChange={(checked) =>
-                          updateStatusRow(row.code, { isEnabled: checked })
+                          updateStatusRow(statusCode, { isEnabled: checked })
                         }
                       />
                     </td>
-                    <td className="py-2.5 px-2 min-w-[160px]">
-                      <select
-                        value={rule.addTagIds?.[0] || ""}
-                        onChange={(e) =>
-                          updateStatusRow(row.code, {
-                            addTagIds: e.target.value ? [e.target.value] : [],
+                    <td className="py-2.5 px-2 min-w-[180px]">
+                      {/* Radix Select forbids empty-string item values; map NONE_TAG_SENTINEL back to [] */}
+                      <Select
+                        value={selectedTagValue}
+                        onValueChange={(v) =>
+                          updateStatusRow(statusCode, {
+                            addTagIds: v === NONE_TAG_SENTINEL ? [] : [v],
                           })
                         }
-                        className="w-full h-8 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2 text-xs"
                       >
-                        <option value="">-- Không gắn thẻ --</option>
-                        {tags.map((tag) => (
-                          <option key={tag.id} value={tag.id}>
-                            {tag.name}
-                          </option>
-                        ))}
-                      </select>
+                        <TriggerSelect
+                          fluid
+                          enableGlassAnchor
+                          size="sm"
+                          className="h-8 text-xs"
+                        >
+                          <SelectValue />
+                        </TriggerSelect>
+                        <ContentSelect>
+                          <ItemSelect value={NONE_TAG_SENTINEL}>
+                            {t("governance.noTagOption")}
+                          </ItemSelect>
+                          {tags.map((tag) => (
+                            <ItemSelect key={tag.id} value={tag.id}>
+                              {tag.name}
+                            </ItemSelect>
+                          ))}
+                        </ContentSelect>
+                      </Select>
                     </td>
                     <td className="py-2.5 px-2 min-w-[150px]">
                       <Input
                         className="h-8 text-xs"
                         value={(rule.orderTagLabels || []).join(", ")}
                         onChange={(e) =>
-                          updateStatusRow(row.code, {
+                          updateStatusRow(statusCode, {
                             orderTagLabels: e.target.value
                               .split(",")
                               .map((s) => s.trim())
                               .filter(Boolean),
                           })
                         }
-                        placeholder="VD: CAN_GIAI_CUU"
+                        placeholder={t("governance.orderTagPlaceholder")}
                       />
                     </td>
                     <td className="py-2.5 px-2 min-w-[140px]">
@@ -324,11 +361,11 @@ export default function AutomationGovernancePage() {
                         className="h-8 text-xs"
                         value={rule.triggerBotFlowId || ""}
                         onChange={(e) =>
-                          updateStatusRow(row.code, {
+                          updateStatusRow(statusCode, {
                             triggerBotFlowId: e.target.value.trim() || null,
                           })
                         }
-                        placeholder="Flow ID..."
+                        placeholder={t("governance.flowIdPlaceholder")}
                       />
                     </td>
                     <td className="py-2.5 pl-2 min-w-[140px]">
@@ -336,11 +373,11 @@ export default function AutomationGovernancePage() {
                         className="h-8 text-xs"
                         value={rule.zaloZnsTemplateId || ""}
                         onChange={(e) =>
-                          updateStatusRow(row.code, {
+                          updateStatusRow(statusCode, {
                             zaloZnsTemplateId: e.target.value.trim() || null,
                           })
                         }
-                        placeholder="ZNS Template ID..."
+                        placeholder={t("governance.znsIdPlaceholder")}
                       />
                     </td>
                   </tr>

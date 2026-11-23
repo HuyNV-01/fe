@@ -24,6 +24,7 @@ import {
   GlassSectionHeader,
   GlassSurfaceCard,
   PatternButton,
+  TruncatedText,
 } from "@/components/toolkit";
 import config from "@/config";
 import { Link } from "@/i18n/navigation";
@@ -121,7 +122,15 @@ export default function DashboardPage() {
             description={t("noShop.description")}
             action={
               <Link href={config.routes.private.onboarding}>
-                <PatternButton>{t("noShop.cta")}</PatternButton>
+                <PatternButton
+                  type="button"
+                  size="sm"
+                  variant="solid"
+                  color="primary"
+                  rounded="full"
+                >
+                  {t("noShop.cta")}
+                </PatternButton>
               </Link>
             }
           />
@@ -138,13 +147,15 @@ export default function DashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* Header điều hành cửa hàng */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white truncate">
+            <TruncatedText
+              as="h1"
+              className="text-2xl font-bold text-slate-900 dark:text-white"
+            >
               {t("title")}
-            </h1>
+            </TruncatedText>
             {activeShop && (
               <GlassBadge variant="info">{activeShop.shopName}</GlassBadge>
             )}
@@ -162,33 +173,46 @@ export default function DashboardPage() {
 
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <Link href={config.routes.private.chat}>
-            <PatternButton className="gap-1.5">
-              <MessageSquare className="w-4 h-4" />
+            <PatternButton
+              type="button"
+              size="sm"
+              variant="solid"
+              color="primary"
+              rounded="full"
+              icon={<MessageSquare className="w-3.5 h-3.5" />}
+            >
               {t("quickActions.openInbox")}
             </PatternButton>
           </Link>
-          <button
+          <PatternButton
             type="button"
+            size="sm"
+            variant="glass"
+            color="neutral"
+            rounded="full"
+            isLoading={isLoadingOverview}
+            icon={
+              <RefreshCw
+                className={cn(
+                  "w-3.5 h-3.5",
+                  isLoadingOverview && "animate-spin",
+                )}
+              />
+            }
             onClick={handleRefresh}
-            disabled={isLoadingOverview}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-white/40 dark:border-white/15 text-slate-700 dark:text-slate-200 transition-colors"
           >
-            <RefreshCw
-              className={cn("w-4 h-4", isLoadingOverview && "animate-spin")}
-            />
             {t("quickActions.refresh")}
-          </button>
+          </PatternButton>
         </div>
       </div>
 
-      {/* 4 Chỉ số điều phối & tự động hóa 24h */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <GlassSurfaceCard className="p-4 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-2">
+            <TruncatedText className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {t("kpis.executed24h")}
-            </span>
-            <Activity className="w-4 h-4 text-emerald-500" />
+            </TruncatedText>
+            <Activity className="w-4 h-4 text-emerald-500 shrink-0" />
           </div>
           <div className="text-2xl font-bold text-slate-900 dark:text-white">
             {traces24h?.executed ?? 0}
@@ -199,11 +223,11 @@ export default function DashboardPage() {
         </GlassSurfaceCard>
 
         <GlassSurfaceCard className="p-4 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-2">
+            <TruncatedText className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {t("kpis.activeRules")}
-            </span>
-            <Sparkles className="w-4 h-4 text-violet-500" />
+            </TruncatedText>
+            <Sparkles className="w-4 h-4 text-violet-500 shrink-0" />
           </div>
           <div className="text-2xl font-bold text-slate-900 dark:text-white">
             {overview?.activeRules ?? 0}
@@ -219,11 +243,11 @@ export default function DashboardPage() {
         </GlassSurfaceCard>
 
         <GlassSurfaceCard className="p-4 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-2">
+            <TruncatedText className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {t("kpis.onlineAiAgents")}
-            </span>
-            <Bot className="w-4 h-4 text-sky-500" />
+            </TruncatedText>
+            <Bot className="w-4 h-4 text-sky-500 shrink-0" />
           </div>
           <div className="text-2xl font-bold text-slate-900 dark:text-white">
             {overview?.onlineAiAgents ?? 0}
@@ -237,11 +261,11 @@ export default function DashboardPage() {
         </GlassSurfaceCard>
 
         <GlassSurfaceCard className="p-4 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-2">
+            <TruncatedText className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {t("kpis.governanceProtected")}
-            </span>
-            <ShieldCheck className="w-4 h-4 text-amber-500" />
+            </TruncatedText>
+            <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" />
           </div>
           <div className="text-2xl font-bold text-slate-900 dark:text-white">
             {blockedCount}
@@ -255,7 +279,6 @@ export default function DashboardPage() {
         </GlassSurfaceCard>
       </div>
 
-      {/* 6 Không gian quản trị chuyên biệt */}
       <section className="space-y-3">
         <GlassSectionHeader
           title={t("launchpad.title")}
@@ -289,12 +312,19 @@ export default function DashboardPage() {
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    <TruncatedText
+                      as="h3"
+                      className="text-base font-bold text-slate-900 dark:text-white"
+                    >
                       {tShell(app.titleKey)}
-                    </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">
+                    </TruncatedText>
+                    <TruncatedText
+                      as="p"
+                      lines={2}
+                      className="text-xs text-slate-600 dark:text-slate-300 mt-1"
+                    >
                       {tShell(app.descriptionKey)}
-                    </p>
+                    </TruncatedText>
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
@@ -315,7 +345,7 @@ export default function DashboardPage() {
                   className="inline-flex items-center justify-between text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline pt-2 border-t border-slate-200/60 dark:border-white/10"
                 >
                   <span>{t("launchpad.openWorkspace")}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </Link>
               </GlassSurfaceCard>
             );
@@ -323,63 +353,62 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Lối tắt nhanh + Nhật ký nhân quả tự động hóa gần nhất */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <GlassSurfaceCard className="p-5 space-y-3">
           <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Workflow className="w-4 h-4 text-violet-500" />
-            {t("shortcuts.title")}
+            <Workflow className="w-4 h-4 text-violet-500 shrink-0" />
+            <TruncatedText>{t("shortcuts.title")}</TruncatedText>
           </h3>
           <div className="space-y-2">
             <Link
               href={config.routes.private.automationRules}
               className="flex items-center justify-between p-3 rounded-xl bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 transition-colors"
             >
-              <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
+              <TruncatedText className="text-sm font-medium text-slate-800 dark:text-slate-100">
                 {t("shortcuts.manageRules")}
-              </span>
-              <ArrowRight className="w-4 h-4 text-slate-400" />
+              </TruncatedText>
+              <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
             </Link>
             <Link
               href={config.routes.private.automationFilters}
               className="flex items-center justify-between p-3 rounded-xl bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 transition-colors"
             >
-              <span className="text-sm font-medium text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                <Filter className="w-4 h-4 text-sky-500" />
-                {t("shortcuts.contentFilters")}
+              <span className="text-sm font-medium text-slate-800 dark:text-slate-100 flex items-center gap-2 min-w-0">
+                <Filter className="w-4 h-4 text-sky-500 shrink-0" />
+                <TruncatedText>{t("shortcuts.contentFilters")}</TruncatedText>
               </span>
-              <ArrowRight className="w-4 h-4 text-slate-400" />
+              <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
             </Link>
             <Link
               href={config.routes.private.automationGovernance}
               className="flex items-center justify-between p-3 rounded-xl bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 transition-colors"
             >
-              <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
+              <TruncatedText className="text-sm font-medium text-slate-800 dark:text-slate-100">
                 {t("shortcuts.orderStatusMatrix")}
-              </span>
-              <ArrowRight className="w-4 h-4 text-slate-400" />
+              </TruncatedText>
+              <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
             </Link>
             <Link
               href={config.routes.private.aiAgents}
               className="flex items-center justify-between p-3 rounded-xl bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 transition-colors"
             >
-              <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
+              <TruncatedText className="text-sm font-medium text-slate-800 dark:text-slate-100">
                 {t("shortcuts.aiAgentStudio")}
-              </span>
-              <ArrowRight className="w-4 h-4 text-slate-400" />
+              </TruncatedText>
+              <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
             </Link>
           </div>
         </GlassSurfaceCard>
 
         <GlassSurfaceCard className="p-5 lg:col-span-2 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Activity className="w-4 h-4 text-emerald-500" />
-              {t("recentTraces.title")}
+            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 min-w-0">
+              <Activity className="w-4 h-4 text-emerald-500 shrink-0" />
+              <TruncatedText>{t("recentTraces.title")}</TruncatedText>
             </h3>
             <Link
               href={config.routes.private.automationTraces}
-              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline shrink-0"
             >
               {t("recentTraces.viewAll")}
             </Link>
@@ -397,13 +426,13 @@ export default function DashboardPage() {
                   className="py-2.5 flex items-center justify-between gap-3 text-sm"
                 >
                   <div className="min-w-0">
-                    <div className="font-semibold text-slate-900 dark:text-white truncate">
+                    <TruncatedText className="font-semibold text-slate-900 dark:text-white">
                       {trace.sourceName}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    </TruncatedText>
+                    <TruncatedText className="text-xs text-slate-500 dark:text-slate-400">
                       {trace.triggerTopic} • {trace.correlationId} •{" "}
                       {trace.durationMs}ms
-                    </div>
+                    </TruncatedText>
                   </div>
                   <GlassBadge
                     variant={getDecisionBadgeVariant(trace.decisionStatus)}

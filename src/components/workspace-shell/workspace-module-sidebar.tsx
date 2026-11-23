@@ -46,6 +46,7 @@ import {
   Workflow,
   Zap,
 } from "lucide-react";
+import { GlassIconButton, TruncatedText } from "@/components/toolkit";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useChatStore } from "@/lib/stores/chat/use-chat-store";
@@ -169,26 +170,35 @@ export function WorkspaceModuleSidebar({
       <div className="flex items-center justify-between px-3 py-3 border-b border-white/25 dark:border-white/10">
         {!collapsed && (
           <div className="min-w-0 pr-2">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+            <TruncatedText
+              as="h2"
+              className="text-sm font-bold text-slate-900 dark:text-white"
+            >
               {t(appDef.titleKey)}
-            </h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            </TruncatedText>
+            <TruncatedText
+              as="p"
+              className="text-[11px] text-slate-500 dark:text-slate-400"
+            >
               {t(appDef.descriptionKey)}
-            </p>
+            </TruncatedText>
           </div>
         )}
-        <button
-          type="button"
+        <GlassIconButton
+          size="sm"
+          variant="ghost"
+          color="neutral"
+          tooltip={collapsed ? t("expandSidebar") : t("collapseSidebar")}
+          aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
+          icon={
+            collapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )
+          }
           onClick={onToggleCollapse}
-          title={collapsed ? t("expandSidebar") : t("collapseSidebar")}
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10 transition-colors shrink-0"
-        >
-          {collapsed ? (
-            <PanelLeftOpen className="w-4 h-4" />
-          ) : (
-            <PanelLeftClose className="w-4 h-4" />
-          )}
-        </button>
+        />
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
@@ -201,9 +211,9 @@ export function WorkspaceModuleSidebar({
           return (
             <div key={group.id} className="space-y-1">
               {!collapsed && (
-                <div className="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">
+                <TruncatedText className="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   {t(group.titleKey)}
-                </div>
+                </TruncatedText>
               )}
 
               {visibleItems.map((item) => {
@@ -243,11 +253,11 @@ export function WorkspaceModuleSidebar({
                     />
                     {!collapsed && (
                       <>
-                        <span className="flex-1 truncate">
+                        <TruncatedText className="flex-1">
                           {t(item.labelKey)}
-                        </span>
+                        </TruncatedText>
                         {badgeVal > 0 && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-blue-600/15 text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">
+                          <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-blue-600/15 text-blue-700 dark:bg-blue-400/20 dark:text-blue-200 shrink-0">
                             {badgeVal > 99 ? "99+" : badgeVal}
                           </span>
                         )}

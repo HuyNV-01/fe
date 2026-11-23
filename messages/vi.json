@@ -2503,6 +2503,16 @@
         "NO_RECORD": "Chưa có dữ liệu",
         "NOT_CONFIGURED": "Tự động",
         "PROVIDER_ERROR": "Tạm gián đoạn"
+      },
+      "reportTrackingPlaceholder": "VD: G84X92KA...",
+      "shopNetworkBreakdown": "Shop: {shopCount} • Mạng lưới: {networkCount}",
+      "defaultAlertBadge": "Cảnh báo",
+      "carriers": {
+        "GHN": "Giao Hàng Nhanh (GHN)",
+        "GHTK": "Giao Hàng Tiết Kiệm (GHTK)",
+        "VTP": "ViettelPost (VTP)",
+        "JT": "J&T Express",
+        "SPX": "Shopee / SPX"
       }
     }
   },
@@ -2564,7 +2574,14 @@
       "descriptionPlaceholder": "VD: Gắn khi khách đã xác nhận đơn hàng hoặc cần chăm sóc ưu tiên...",
       "selectCustomEventPlaceholder": "-- Chọn sự kiện tùy chỉnh --",
       "linkedEventsOnApplyLabel": "Kích hoạt Sự kiện khi nhân viên ấn gắn thẻ này (Tag → Event)",
-      "directActionsOnApplyLabel": "Hành động thực thi trực tiếp ngay khi ấn gắn thẻ"
+      "directActionsOnApplyLabel": "Hành động thực thi trực tiếp ngay khi ấn gắn thẻ",
+      "customerTiers": {
+        "NEW": "Khách mới (NEW)",
+        "SILVER": "Hạng Bạc (SILVER)",
+        "GOLD": "Hạng Vàng (GOLD)",
+        "VIP": "Khách VIP (VIP)",
+        "BLACKLIST": "Danh sách đen (BLACKLIST)"
+      }
     },
     "bookmarksDrawer": {
       "openTooltip": "Xem các tin nhắn quan trọng đã đánh dấu (Địa chỉ / Biên lai CK / Lưu ý kho)",
@@ -3525,6 +3542,377 @@
       "title": "Nhật ký thực thi tự động hóa gần nhất",
       "viewAll": "Xem toàn bộ nhật ký",
       "empty": "Chưa có lượt thực thi tự động hóa nào trong phiên này."
+    }
+  },
+  "AutomationOrchestration": {
+    "common": {
+      "cancelBtn": "Hủy",
+      "closeBtn": "Đóng",
+      "yes": "Có",
+      "no": "Không"
+    },
+    "scopes": {
+      "INBOX": "Hội thoại (Inbox)",
+      "ORDERS": "Đơn hàng (POS/OMS)",
+      "CUSTOMERS": "Khách hàng (CRM)",
+      "AUTOMATION_LOGS": "Nhật ký tự động"
+    },
+    "overview": {
+      "title": "Trung Tâm Điều Phối Tự Động Hóa (Automation Command Center)",
+      "subtitle": "Hợp nhất Tag Workflow, Rule Engine, Botcake DAG, Local AI Agent và POS/OMS trên một trục sự kiện thống nhất",
+      "createRuleBtn": "Tạo luật mới",
+      "refreshBtn": "Làm mới",
+      "openModuleLink": "Mở trang quản trị",
+      "recentTracesTitle": "10 lượt điều phối gần nhất",
+      "viewAllTracesLink": "Xem chi tiết toàn bộ",
+      "emptyTraces": "Chưa có bản ghi thực thi nào được ghi nhận cho cửa hàng này.",
+      "replayBtn": "Chạy lại",
+      "kpis": {
+        "executedTitle": "Thực thi thành công (24h)",
+        "failedSummary": "Lỗi / Lỗi một phần: {count}",
+        "protectedTitle": "Trọng tài đã bảo vệ (24h)",
+        "protectedSummary": "Sale tiếp quản: {humanCount} • Tag-Gate: {tagGateCount}",
+        "activeRulesTitle": "Luật & Bộ lọc đang hoạt động",
+        "savedFiltersSummary": "Bộ lọc nội dung lưu trữ: {count}",
+        "onlineAiTitle": "Local AI Agent trực tuyến",
+        "recursionDepthSummary": "Ngưỡng đệ quy tối đa: {depth} tầng"
+      },
+      "modules": {
+        "rules": {
+          "title": "Luật Điều Phối Đa Chiều (Rule Engine)",
+          "description": "Kết nối sự kiện Tin nhắn, Gắn/Gỡ Thẻ, Đơn POS, VietQR và 3PL sang chuỗi hành động tự động có Dry-Run.",
+          "badge": "{count} luật bật"
+        },
+        "governance": {
+          "title": "Phân Xử 3 Tầng & Ma Trận 14 Trạng Thái Đơn",
+          "description": "Cấu hình Human-Override Cooldown, Tag-Gate chặn Bot/AI và đồng bộ 2 chiều Trạng thái đơn POS ↔ Thẻ.",
+          "badge": "{minutes} phút"
+        },
+        "filters": {
+          "title": "Bộ Lọc Nội Dung Tùy Biến (F15.9)",
+          "description": "Người bán tự tạo bộ lọc từ khóa tiếng Việt không dấu, Regex an toàn, cảm xúc và chuyển 1 chạm sang Luật tự động.",
+          "badge": "{count} bộ lọc"
+        },
+        "traces": {
+          "title": "Nhật Ký Truy Vết Nhân Quả (Execution Traces)",
+          "description": "Theo dõi từng lượt chạy tự động hóa theo Correlation ID, kiểm tra dữ liệu đã khử PII và chạy lại (Replay).",
+          "badge": "{count} lượt / 24h"
+        },
+        "botFlows": {
+          "title": "Kịch Bản Botcake Visual DAG & Chuỗi 24h",
+          "description": "Thiết kế luồng hội thoại kéo thả, tự động hủy chuỗi khi chốt đơn hoặc gắn thẻ mục tiêu, fallback Zalo ZNS.",
+          "badge": "Botcake"
+        },
+        "aiAgents": {
+          "title": "Local AI Agent Studio (5 Tab)",
+          "description": "Quản trị kết nối LLM nội bộ, kho tri thức RAG, chính sách định tuyến, 8 công cụ Sandbox và telemetry.",
+          "badge": "{count} trực tuyến"
+        },
+        "tags": {
+          "title": "Quản Trị Thẻ & Tag Workflow (+7 Hành Động)",
+          "description": "Gắn hoặc gỡ thẻ tự động kích hoạt Bot Flow, chuyển chế độ AI Agent, đồng bộ thẻ đơn POS và gửi Zalo ZNS.",
+          "badge": "17 hành động"
+        }
+      }
+    },
+    "filters": {
+      "title": "Bộ Lọc Nội Dung & Chế Độ Xem Tùy Biến",
+      "subtitle": "Người bán tự cấu hình tiêu chí lọc nội dung tiếng Việt không dấu, Regex an toàn, ghim lên Tab Inbox và chuyển 1 chạm sang Luật tự động",
+      "createBtn": "Tạo bộ lọc nội dung",
+      "emptyTitle": "Chưa có bộ lọc nội dung nào trong phạm vi này",
+      "emptyDescription": "Tạo bộ lọc đầu tiên để phân loại hội thoại hỏi giá sỉ, khiếu nại gấp hoặc khách đã gửi bill chuyển khoản.",
+      "createFirstBtn": "Tạo bộ lọc đầu tiên",
+      "pinnedBadge": "Đã ghim",
+      "linkedRuleBadge": "Đã liên kết Rule tự động",
+      "promoteBtn": "Chuyển thành Luật tự động",
+      "pinTooltip": "Ghim lên Tab",
+      "unpinTooltip": "Bỏ ghim Tab",
+      "editTooltip": "Chỉnh sửa bộ lọc",
+      "deleteTooltip": "Xóa bộ lọc",
+      "promoteModal": {
+        "title": "Chuyển Bộ lọc Nội dung thành Luật Tự Động Hóa",
+        "description": "Toàn bộ cây điều kiện AST của bộ lọc sẽ được kế thừa trực tiếp vào Automation Rule mới.",
+        "ruleCodeLabel": "Mã luật mới *",
+        "ruleNameLabel": "Tên luật tự động",
+        "triggerTopicLabel": "Sự kiện kích hoạt",
+        "noteLabel": "Ghi chú nội bộ chèn tự động khi khớp",
+        "notePlaceholder": "VD: Khách thuộc phân khúc bộ lọc ưu tiên...",
+        "submitBtn": "Chuyển thành Luật ngay",
+        "defaultRuleName": "Tự động từ bộ lọc: {name}",
+        "defaultInternalNote": "Khớp tự động với bộ lọc nội dung \"{name}\"",
+        "topics": {
+          "chat.message.inbound": "Tin nhắn / bình luận khách mới",
+          "tag.assigned": "Khi hội thoại được gắn Thẻ",
+          "oms.order.status_changed": "Khi đơn hàng chuyển trạng thái"
+        }
+      }
+    },
+    "governance": {
+      "title": "Phân Xử 3 Tầng & Ma Trận 14 Trạng Thái Đơn POS/OMS",
+      "subtitle": "Kiểm soát Human-Override Cooldown, Tag-Gate chặn Bot/AI và tự động đồng bộ Thẻ hội thoại theo trạng thái đơn",
+      "saveBtn": "Lưu cấu hình phân xử",
+      "cooldownSectionTitle": "1. Cửa sổ Human-Override & Ngưỡng chống lặp đệ quy",
+      "cooldownMinutesLabel": "Human-Override Cooldown (phút)",
+      "cooldownMinutesHint": "Tạm dừng Bot & AI Autopilot khi Sale vừa gửi tin thủ công.",
+      "maxDepthLabel": "Độ sâu đệ quy tối đa (1–5)",
+      "maxDepthHint": "Tự động cắt chuỗi nếu luật A kích hoạt luật B lặp quá ngưỡng.",
+      "tagGateSectionTitle": "2. Tag-Gate (Thẻ chặn Botcake & AI Agent)",
+      "pauseBotTagsLabel": "Thẻ tạm dừng Botcake Flow",
+      "pauseAiTagsLabel": "Thẻ tạm dừng Local AI Agent Autopilot",
+      "emptyTags": "Chưa có Thẻ nào trong cửa hàng.",
+      "matrixSectionTitle": "3. Ma trận đồng bộ 14 Trạng thái Đơn hàng POS/OMS ↔ Thẻ & Kịch bản",
+      "matrixSectionDesc": "Khi đơn hàng chuyển trạng thái, hệ thống tự động gắn/gỡ Thẻ hội thoại, cập nhật Thẻ đơn POS (orderTagsJson) và gửi Zalo ZNS.",
+      "statusCountBadge": "{count} Trạng thái",
+      "colStatus": "Trạng thái đơn",
+      "colEnabled": "Bật",
+      "colTagId": "Gắn Thẻ hội thoại (Tag ID)",
+      "colOrderTag": "Nhãn Thẻ đơn POS",
+      "colBotFlowId": "Bot Flow ID",
+      "colZnsTemplateId": "Zalo ZNS Template ID",
+      "noTagOption": "-- Không gắn thẻ --",
+      "orderTagPlaceholder": "VD: CAN_GIAI_CUU",
+      "flowIdPlaceholder": "Flow ID...",
+      "znsIdPlaceholder": "ZNS Template ID...",
+      "orderStatuses": {
+        "DRAFT": "Đơn nháp (DRAFT)",
+        "PENDING_PRICE_APPROVAL": "Chờ duyệt giá / chiết khấu",
+        "WAITING_DEPOSIT": "Chờ khách chuyển cọc",
+        "CONFIRMED": "Đã chốt đơn (CONFIRMED)",
+        "WAITING_PACKING": "Chờ đóng gói kho",
+        "PACKED_READY_TO_SHIP": "Đã đóng gói chờ lấy hàng",
+        "HANDED_TO_CARRIER": "Đã bàn giao đơn vị vận chuyển",
+        "IN_TRANSIT": "Đang giao hàng (IN_TRANSIT)",
+        "DELIVERY_FAILED_RESCUE": "Giao thất bại — Cần giải cứu",
+        "DELIVERED": "Đã giao thành công",
+        "DELIVERED_RECONCILED": "Đã đối soát COD hoàn tất",
+        "RETURNING": "Đang chuyển hoàn về kho",
+        "RETURNED_RESTOCKED": "Đã nhận hoàn & nhập lại kho",
+        "CANCELLED": "Đơn đã hủy (CANCELLED)"
+      }
+    },
+    "rules": {
+      "title": "Luật Điều Phối Tự Động Hóa Đa Chiều (Rule Engine)",
+      "subtitle": "Thiết lập kịch bản tự động xuyên suốt Inbox, Tag, Botcake, AI Agent và POS/OMS với kiểm định chống vòng lặp",
+      "createBtn": "Tạo luật điều phối",
+      "emptyTitle": "Chưa có luật điều phối nào trong nhóm này",
+      "emptyDescription": "Tạo luật đầu tiên để tự động liên kết Tin nhắn, Thẻ, Botcake Flow, AI Agent và Đơn hàng POS/OMS.",
+      "createFirstBtn": "Tạo luật đầu tiên",
+      "bypassOverrideBadge": "Vượt Human-Override",
+      "ruleMetaSummary": "Sự kiện: {topic} • Ưu tiên: {priority} • Cooldown: {cooldown}s • Đã chạy: {count} lần",
+      "dryRunBtn": "Dry-Run",
+      "editTooltip": "Chỉnh sửa luật",
+      "deleteTooltip": "Xóa luật",
+      "defaultCancelSequenceReason": "Hủy tự động theo luật điều phối",
+      "defaultInternalNote": "Thực thi tự động từ luật {name}",
+      "domains": {
+        "ALL": "Tất cả",
+        "INBOX_TAG": "Inbox & Thẻ",
+        "BOT_FLOW": "Botcake Flow",
+        "AI_AGENT": "AI Agent",
+        "POS_ORDER_STATUS": "POS & Đơn hàng",
+        "CRM_LOYALTY": "CRM & Hạng",
+        "CONTENT_MODERATION": "Lọc nội dung"
+      },
+      "triggerTopics": {
+        "chat.message.inbound": "Khách gửi tin nhắn / bình luận mới",
+        "tag.assigned": "Hội thoại được gắn Thẻ (Tag)",
+        "tag.removed": "Hội thoại bị gỡ Thẻ (Tag)",
+        "pos.draft.created": "Tạo đơn nháp POS",
+        "pos.order.created": "Tạo đơn hàng POS thành công",
+        "pos.vietqr.paid": "Khách thanh toán VietQR thành công",
+        "oms.order.status_changed": "Đơn hàng chuyển trạng thái OMS",
+        "carrier.delivery.failed": "Đơn vị vận chuyển báo giao thất bại",
+        "oms.cod_batch.reconciled": "Đối soát phiên COD thành công"
+      },
+      "actionTypes": {
+        "TRIGGER_BOT_FLOW": "Kích hoạt kịch bản Botcake DAG",
+        "ENROLL_BOT_SEQUENCE": "Đưa vào chuỗi chăm sóc 24h",
+        "CANCEL_BOT_SEQUENCE": "Hủy chuỗi chăm sóc đang chạy",
+        "SET_AI_AGENT_MODE": "Chuyển chế độ AI (Autopilot/Copilot/Human)",
+        "DISPATCH_AI_AGENT_TASK": "Giao tác vụ tư vấn cho Local AI Agent",
+        "SYNC_ORDER_TAG_AND_STATUS": "Đồng bộ Thẻ đơn hàng POS/OMS",
+        "SEND_ZALO_ZNS_FALLBACK": "Gửi thông báo Zalo ZNS Fallback",
+        "AUTO_ADD_OR_REMOVE_TAGS": "Tự động gắn / gỡ Thẻ hội thoại",
+        "ASSIGN_AGENT_OR_TEAM": "Phân công nhân sự / nhóm Sale",
+        "ADD_INTERNAL_NOTE": "Chèn ghi chú nội bộ",
+        "SET_SNOOZE": "Hẹn nhắc chăm sóc lại (Snooze)",
+        "UPDATE_CUSTOMER_TIER": "Cập nhật hạng khách hàng CRM",
+        "ADD_LOYALTY_POINTS": "Cộng / trừ điểm thành viên",
+        "EMIT_SOCKET_ALERT": "Phát cảnh báo Realtime cho Sale"
+      },
+      "editorModal": {
+        "createTitle": "Tạo Luật Điều Phối Tự Động Hóa Mới",
+        "editTitle": "Chỉnh sửa luật: {code}",
+        "codeLabel": "Mã luật *",
+        "codePlaceholder": "VD: AUTO_ZNS_DELIVERY_FAILED",
+        "nameLabel": "Tên luật *",
+        "namePlaceholder": "VD: Giao thất bại -> Gửi Zalo ZNS giải cứu",
+        "domainGroupLabel": "Nhóm phân hệ",
+        "triggerTopicLabel": "Sự kiện kích hoạt",
+        "keywordsLabel": "Từ khóa kích hoạt nhanh (tùy chọn, phân cách dấu phẩy)",
+        "keywordsPlaceholder": "VD: khieu nai, hoan tien, hang loi",
+        "actionTypeLabel": "Hành động thực thi",
+        "actionParamLabel": "Tham số hành động (Flow ID / ZNS ID / Mode / Ghi chú)",
+        "actionParamPlaceholder": "Nhập tham số tương ứng với hành động đã chọn",
+        "priorityLabel": "Độ ưu tiên (1-1000)",
+        "cooldownLabel": "Cooldown (giây)",
+        "descriptionLabel": "Mô tả",
+        "saveBtn": "Lưu thay đổi",
+        "createSubmitBtn": "Tạo luật"
+      },
+      "dryRunModal": {
+        "title": "Giả lập (Dry-Run): {name}",
+        "description": "Kiểm thử điều kiện khớp và kết quả phân xử 3 tầng mà không gửi tin nhắn thật ra bên ngoài.",
+        "sampleMessageLabel": "Tin nhắn mẫu của khách hàng",
+        "sampleMessagePlaceholder": "Nhập thử câu khách chat, VD: Shop ơi cho mình hỏi giá sỉ mã AO01 nhé",
+        "sampleOrderStatusLabel": "Trạng thái đơn mẫu (nếu test luật OMS)",
+        "sampleOrderStatusPlaceholder": "VD: DELIVERY_FAILED_RESCUE hoặc CONFIRMED",
+        "resultTriggered": "KẾT QUẢ: SẼ KÍCH HOẠT THỰC THI",
+        "resultNotTriggered": "KẾT QUẢ: KHÔNG KÍCH HOẠT ({decision})",
+        "resultSummary": "Khớp Trigger: {triggerMatched} • Khớp AST: {astMatched} • Số hành động dự kiến: {actionCount}",
+        "runBtn": "Chạy giả lập ngay"
+      }
+    },
+    "traces": {
+      "title": "Nhật Ký Truy Vết Nhân Quả Tự Động Hóa (Execution Traces)",
+      "subtitle": "Tổng {count} bản ghi phân vùng tháng — Dữ liệu đầu vào đã được khử SĐT plaintext và giá vốn (FLS)",
+      "reloadBtn": "Tải lại",
+      "allSourceTypes": "Tất cả nguồn thực thi",
+      "allDecisionStatuses": "Tất cả trạng thái quyết định",
+      "correlationPlaceholder": "Lọc theo Correlation ID...",
+      "conversationPlaceholder": "Lọc theo Conversation ID...",
+      "searchBtn": "Tra cứu",
+      "emptyTitle": "Không tìm thấy bản ghi truy vết phù hợp",
+      "emptyDescription": "Thử nới lỏng bộ lọc trạng thái hoặc kích hoạt một luật tự động hóa để quan sát luồng nhân quả.",
+      "metricsSummary": "{durationMs}ms • Tầng {depth}",
+      "topicLabel": "Sự kiện",
+      "corrLabel": "Mã truy vết",
+      "convLabel": "Hội thoại",
+      "orderLabel": "Đơn hàng",
+      "replayBtn": "Chạy lại",
+      "expandTooltip": "Mở rộng chi tiết",
+      "collapseTooltip": "Thu gọn chi tiết",
+      "errorPrefix": "Lý do phân xử / Lỗi",
+      "actionResultsHeading": "Kết quả từng hành động ({count})",
+      "emptyActionResults": "Không có hành động nào được chạy.",
+      "inputSnapshotHeading": "Snapshot đầu vào (Đã khử PII & giá vốn)",
+      "sourceTypes": {
+        "RULE": "Automation Rule",
+        "TAG_WORKFLOW": "Tag Workflow",
+        "BOT_DAG": "Botcake DAG",
+        "BOT_SEQUENCE": "Bot Sequence 24h",
+        "AI_AGENT": "Local AI Agent",
+        "CONTENT_FILTER": "Content Filter"
+      },
+      "decisionStatuses": {
+        "EXECUTED": "EXECUTED (Thành công)",
+        "PARTIAL_FAILED": "PARTIAL_FAILED (Lỗi một phần)",
+        "SKIPPED_COOLDOWN": "SKIPPED_COOLDOWN (Bỏ qua Cooldown)",
+        "BLOCKED_HUMAN_OVERRIDE": "BLOCKED_HUMAN_OVERRIDE (Sale đang tiếp quản)",
+        "BLOCKED_TAG_GATE": "BLOCKED_TAG_GATE (Chặn bởi Tag-Gate)",
+        "ABORTED_LOOP_DETECTED": "ABORTED_LOOP_DETECTED (Ngắt vòng lặp)",
+        "FAILED": "FAILED (Lỗi)"
+      }
+    },
+    "filterBuilder": {
+      "createTitle": "Tạo Bộ lọc Nội dung & Chế độ xem Tùy biến (F15.9)",
+      "editTitle": "Chỉnh sửa Bộ lọc Nội dung Tùy biến",
+      "description": "Tự cấu hình tiêu chí lọc từ khóa tiếng Việt không dấu, Regex an toàn, ý định AI, cảm xúc và điều kiện đa chiều AND/OR/NOT.",
+      "nameLabel": "Tên bộ lọc *",
+      "namePlaceholder": "VD: Khách hỏi sỉ chưa có đơn POS",
+      "targetScopeLabel": "Phạm vi lọc",
+      "visibilityScopeLabel": "Quyền hiển thị",
+      "descriptionLabel": "Mô tả nghiệp vụ",
+      "descriptionPlaceholder": "Ghi chú mục đích sử dụng của chế độ xem này cho đội vận hành...",
+      "pinToTabBarLabel": "Ghim lên thanh Tab",
+      "contentMatcherSectionTitle": "Tiêu chí lọc nội dung hội thoại",
+      "accentInsensitiveLabel": "Bỏ dấu tiếng Việt",
+      "keywordsLabel": "Từ khóa bao gồm (phân cách bằng dấu phẩy)",
+      "keywordsPlaceholder": "VD: gia si, lay si, ctv, nhap hang",
+      "matchModeLabel": "Chế độ khớp",
+      "excludeKeywordsLabel": "Từ khóa loại trừ (NOT)",
+      "excludeKeywordsPlaceholder": "VD: spam, quang cao, tuyen dung",
+      "safeRegexLabel": "Biểu thức Regex an toàn (tối đa 120 ký tự)",
+      "safeRegexPlaceholder": "VD: ^(A|B)[0-9]{2,4}$",
+      "regexWarningTitle": "Cảnh báo Regex không an toàn",
+      "regexTooLongError": "Biểu thức Regex tối đa 120 ký tự để chống quá tải ReDoS.",
+      "regexUnsafeError": "Regex chứa nhóm lặp lồng nhau không an toàn (nguy cơ ReDoS).",
+      "regexSyntaxError": "Cú pháp Regex không hợp lệ.",
+      "intentsLabel": "Ý định khách hàng (Intent)",
+      "sentimentsLabel": "Mức cảm xúc (Sentiment)",
+      "astSectionTitle": "Biểu thức điều kiện nâng cao (AST)",
+      "logicAnd": "Thỏa mãn TẤT CẢ (AND)",
+      "logicOr": "Thỏa mãn BẤT KỲ (OR)",
+      "negateLabel": "Phủ định (NOT)",
+      "addConditionBtn": "Thêm điều kiện",
+      "emptyConditionsHint": "Chưa có dòng điều kiện AST bổ sung (bộ lọc sẽ dùng các tiêu chí nội dung ở trên).",
+      "valuePlaceholder": "Giá trị so sánh...",
+      "removeConditionTooltip": "Xóa điều kiện",
+      "previewSummary": "Khớp {matched} / {scanned} bản ghi gần nhất của cửa hàng.",
+      "previewResultBadge": "{count} kết quả",
+      "previewBtn": "Xem trước số kết quả",
+      "previewingBtn": "Đang quét thử...",
+      "saveBtn": "Lưu bộ lọc",
+      "updateBtn": "Cập nhật bộ lọc",
+      "visibilityScopes": {
+        "PERSONAL": "Cá nhân",
+        "TEAM": "Theo nhóm Sale",
+        "SHOP_GLOBAL": "Toàn cửa hàng"
+      },
+      "matchModes": {
+        "CONTAINS_ANY": "Chứa bất kỳ từ nào",
+        "CONTAINS_ALL": "Chứa đồng thời tất cả",
+        "EXACT_PHRASE": "Khớp chính xác cụm từ"
+      },
+      "intents": {
+        "PRICE_INQUIRY": "Hỏi giá",
+        "WHOLESALE_INQUIRY": "Hỏi mua sỉ / CTV",
+        "COMPLAINT_REFUND": "Khiếu nại / Hoàn tiền",
+        "SHIPPING_TRACKING": "Hỏi vận đơn",
+        "ORDER_CONFIRM": "Chốt đơn",
+        "BANK_TRANSFER_PROOF": "Báo đã chuyển khoản",
+        "STOCK_CHECK": "Kiểm tra tồn kho / size"
+      },
+      "sentiments": {
+        "URGENT_ANGER": "Bức xúc khẩn cấp",
+        "NEGATIVE": "Tiêu cực",
+        "NEUTRAL": "Trung tính",
+        "POSITIVE": "Tích cực"
+      },
+      "flags": {
+        "requirePhonePattern": "Có chứa SĐT",
+        "requireAddressPattern": "Có chứa địa chỉ",
+        "requireImageAttachment": "Có ảnh đính kèm",
+        "requireExternalLink": "Có đường dẫn ngoài",
+        "requireSkuMention": "Có nhắc mã SKU"
+      },
+      "fields": {
+        "message.text": "Nội dung tin nhắn",
+        "content.intents": "Ý định phát hiện (Intent)",
+        "content.sentimentBand": "Cảm xúc hội thoại",
+        "conversation.channelType": "Kênh bán hàng",
+        "conversation.activeTagIds": "Thẻ hội thoại đang gắn",
+        "conversation.hasPhoneCollected": "Đã có SĐT",
+        "conversation.hasOrderCreated": "Đã tạo đơn POS",
+        "order.status": "Trạng thái đơn hàng",
+        "order.totalAmount": "Tổng tiền đơn hàng",
+        "customer.tier": "Hạng khách hàng CRM"
+      },
+      "operators": {
+        "CONTAINS_ANY": "Chứa bất kỳ từ khóa",
+        "CONTAINS_ALL": "Chứa tất cả từ khóa",
+        "NOT_CONTAINS": "Không chứa từ khóa",
+        "EXACT_PHRASE": "Khớp chính xác cụm từ",
+        "STARTS_WITH": "Bắt đầu bằng",
+        "REGEX_SAFE": "Biểu thức Regex an toàn",
+        "EQUALS": "Bằng (=)",
+        "IN_ANY": "Thuộc danh sách (Bất kỳ)",
+        "NOT_IN": "Không thuộc danh sách",
+        "IS_TRUE": "Đúng (True)",
+        "IS_FALSE": "Sai (False)",
+        "GTE": "Lớn hơn hoặc bằng (>=)",
+        "LTE": "Nhỏ hơn hoặc bằng (<=)"
+      }
     }
   }
 }

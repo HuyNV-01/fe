@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { submitStandalonePhoneAbuseReportApi } from "@/lib/stores/crm/phone-trust-api";
 import { useCrmStore } from "@/lib/stores/crm/use-crm-store";
 import type {
@@ -59,6 +60,8 @@ const PROVIDER_STATUS_BADGE_VARIANT: Record<
   NOT_CONFIGURED: "secondary",
   PROVIDER_ERROR: "danger",
 };
+
+const CARRIER_OPTIONS = ["GHN", "GHTK", "VTP", "JT", "SPX"] as const;
 
 type LookupTabKey = "LOOKUP" | "REPORT";
 type AbuseReasonCodeType =
@@ -254,13 +257,11 @@ export function PhoneTrustLookupModal({
                     <SelectValue />
                   </TriggerSelect>
                   <ContentSelect>
-                    <ItemSelect value="GHN">Giao Hàng Nhanh (GHN)</ItemSelect>
-                    <ItemSelect value="GHTK">
-                      Giao Hàng Tiết Kiệm (GHTK)
-                    </ItemSelect>
-                    <ItemSelect value="VTP">ViettelPost (VTP)</ItemSelect>
-                    <ItemSelect value="JT">J&T Express</ItemSelect>
-                    <ItemSelect value="SPX">Shopee / SPX</ItemSelect>
+                    {CARRIER_OPTIONS.map((code) => (
+                      <ItemSelect key={code} value={code}>
+                        {t(`carriers.${code}`)}
+                      </ItemSelect>
+                    ))}
                     <ItemSelect value="NONE">
                       {t("reportNoCarrierOption")}
                     </ItemSelect>
@@ -275,7 +276,7 @@ export function PhoneTrustLookupModal({
                   <Input
                     value={reportTrackingNumber}
                     onChange={(e) => setReportTrackingNumber(e.target.value)}
-                    placeholder="VD: G84X92KA..."
+                    placeholder={t("reportTrackingPlaceholder")}
                     className="h-full text-xs bg-transparent! border-none shadow-none focus-visible:ring-0 px-2.5 font-mono"
                   />
                 </LiquidGlassInput>
@@ -284,12 +285,12 @@ export function PhoneTrustLookupModal({
 
             <div className="space-y-1">
               <Label className="text-[11px]">{t("reportNoteLabel")}</Label>
-              <textarea
+              <Textarea
                 value={reportReasonNote}
                 onChange={(e) => setReportReasonNote(e.target.value)}
                 rows={3}
                 placeholder={t("reportNotePlaceholder")}
-                className="w-full rounded-xl border border-border/60 bg-background/70 p-2.5 text-xs focus:outline-none"
+                className="rounded-xl border-border/60 bg-background/70 text-xs"
               />
             </div>
 
@@ -408,8 +409,10 @@ export function PhoneTrustLookupModal({
                           {evalData.totalDeliveredCount}
                         </p>
                         <p className="text-[9px] text-muted-foreground">
-                          Shop: {evalData.shopDeliveredCount} • Mạng lưới:{" "}
-                          {evalData.networkDeliveredCount}
+                          {t("shopNetworkBreakdown", {
+                            shopCount: evalData.shopDeliveredCount,
+                            networkCount: evalData.networkDeliveredCount,
+                          })}
                         </p>
                       </div>
 
@@ -422,8 +425,10 @@ export function PhoneTrustLookupModal({
                           {evalData.returnRatePercent}%)
                         </p>
                         <p className="text-[9px] text-muted-foreground">
-                          Shop: {evalData.shopReturnedCount} • Mạng lưới:{" "}
-                          {evalData.networkReturnedCount}
+                          {t("shopNetworkBreakdown", {
+                            shopCount: evalData.shopReturnedCount,
+                            networkCount: evalData.networkReturnedCount,
+                          })}
                         </p>
                       </div>
 
@@ -523,7 +528,9 @@ export function PhoneTrustLookupModal({
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <GlassBadge variant="danger" size="sm">
-                                  {rep.sourceLabel || rep.source || "Cảnh báo"}
+                                  {rep.sourceLabel ||
+                                    rep.source ||
+                                    t("defaultAlertBadge")}
                                 </GlassBadge>
                                 {rep.evidenceUrl && (
                                   <a

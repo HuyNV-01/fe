@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   Activity,
   ChevronDown,
@@ -11,12 +12,19 @@ import {
   Search,
 } from "lucide-react";
 import {
+  ContentSelect,
   GlassBadge,
   GlassEmptyState,
+  GlassIconButton,
   GlassSectionHeader,
   GlassSurfaceCard,
+  ItemSelect,
+  PatternButton,
+  TriggerSelect,
+  TruncatedText,
 } from "@/components/toolkit";
 import { Input } from "@/components/ui/input";
+import { Select, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { usePermissionStore } from "@/lib/stores/iam/use-permission-store";
 import { useAutomationOrchestrationStore } from "@/lib/stores/automation-orchestration/use-automation-orchestration-store";
@@ -24,6 +32,27 @@ import type {
   AutomationDecisionStatusType,
   AutomationTraceSourceType,
 } from "@/types/automation-orchestration";
+
+const ALL_FILTER_SENTINEL = "__ALL__";
+
+const SOURCE_TYPE_OPTIONS: AutomationTraceSourceType[] = [
+  "RULE",
+  "TAG_WORKFLOW",
+  "BOT_DAG",
+  "BOT_SEQUENCE",
+  "AI_AGENT",
+  "CONTENT_FILTER",
+];
+
+const DECISION_STATUS_OPTIONS: AutomationDecisionStatusType[] = [
+  "EXECUTED",
+  "PARTIAL_FAILED",
+  "SKIPPED_COOLDOWN",
+  "BLOCKED_HUMAN_OVERRIDE",
+  "BLOCKED_TAG_GATE",
+  "ABORTED_LOOP_DETECTED",
+  "FAILED",
+];
 
 function decisionVariant(
   status: AutomationDecisionStatusType,
@@ -47,6 +76,7 @@ function decisionVariant(
 }
 
 export default function AutomationTracesPage() {
+  const t = useTranslations("AutomationOrchestration");
   const activeShopId = usePermissionStore((s) => s.activeShopId);
   const traces = useAutomationOrchestrationStore((s) => s.traces);
   const tracesTotal = useAutomationOrchestrationStore((s) => s.tracesTotal);
@@ -88,81 +118,101 @@ export default function AutomationTracesPage() {
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
       <GlassSectionHeader
         icon={<Activity className="h-5 w-5" />}
-        title="Nhật Ký Truy Vết Nhân Quả Tự Động Hóa (Execution Traces)"
-        subtitle={`Tổng ${tracesTotal} bản ghi phân vùng tháng — Dữ liệu đầu vào đã được khử SĐT plaintext và giá vốn (FLS)`}
+        title={t("traces.title")}
+        subtitle={t("traces.subtitle", { count: tracesTotal })}
         actions={
-          <button
+          <PatternButton
             type="button"
+            size="sm"
+            variant="glass"
+            color="neutral"
+            rounded="full"
+            isLoading={isLoadingTraces}
+            icon={
+              <RefreshCw
+                className={cn("w-3.5 h-3.5", isLoadingTraces && "animate-spin")}
+              />
+            }
             onClick={loadTraces}
-            disabled={isLoadingTraces}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/70 dark:bg-white/10 border border-slate-200/70 dark:border-white/15"
           >
-            <RefreshCw
-              className={cn("h-3.5 w-3.5", isLoadingTraces && "animate-spin")}
-            />
-            Tải lại
-          </button>
+            {t("traces.reloadBtn")}
+          </PatternButton>
         }
       />
 
-      {/* Bộ lọc đa tiêu chí */}
       <GlassSurfaceCard className="p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <select
-            value={sourceType}
-            onChange={(e) => setSourceType(e.target.value)}
-            className="h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2.5 text-xs"
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+          {/* Radix Select forbids empty-string item values; map ALL_FILTER_SENTINEL back to "" */}
+          <Select
+            value={sourceType || ALL_FILTER_SENTINEL}
+            onValueChange={(v) =>
+              setSourceType(v === ALL_FILTER_SENTINEL ? "" : v)
+            }
           >
-            <option value="">Tất cả nguồn thực thi</option>
-            <option value="RULE">Automation Rule</option>
-            <option value="TAG_WORKFLOW">Tag Workflow</option>
-            <option value="BOT_DAG">Botcake DAG</option>
-            <option value="BOT_SEQUENCE">Bot Sequence 24h</option>
-            <option value="AI_AGENT">Local AI Agent</option>
-            <option value="CONTENT_FILTER">Content Filter</option>
-          </select>
+            <TriggerSelect fluid enableGlassAnchor className="h-9 text-xs">
+              <SelectValue />
+            </TriggerSelect>
+            <ContentSelect>
+              <ItemSelect value={ALL_FILTER_SENTINEL}>
+                {t("traces.allSourceTypes")}
+              </ItemSelect>
+              {SOURCE_TYPE_OPTIONS.map((opt) => (
+                <ItemSelect key={opt} value={opt}>
+                  {t(`traces.sourceTypes.${opt}`)}
+                </ItemSelect>
+              ))}
+            </ContentSelect>
+          </Select>
 
-          <select
-            value={decisionStatus}
-            onChange={(e) => setDecisionStatus(e.target.value)}
-            className="h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-slate-900/70 px-2.5 text-xs"
+          <Select
+            value={decisionStatus || ALL_FILTER_SENTINEL}
+            onValueChange={(v) =>
+              setDecisionStatus(v === ALL_FILTER_SENTINEL ? "" : v)
+            }
           >
-            <option value="">Tất cả trạng thái quyết định</option>
-            <option value="EXECUTED">EXECUTED (Thành công)</option>
-            <option value="PARTIAL_FAILED">
-              PARTIAL_FAILED (Lỗi một phần)
-            </option>
-            <option value="SKIPPED_COOLDOWN">SKIPPED_COOLDOWN</option>
-            <option value="BLOCKED_HUMAN_OVERRIDE">
-              BLOCKED_HUMAN_OVERRIDE
-            </option>
-            <option value="BLOCKED_TAG_GATE">BLOCKED_TAG_GATE</option>
-            <option value="ABORTED_LOOP_DETECTED">ABORTED_LOOP_DETECTED</option>
-            <option value="FAILED">FAILED (Lỗi)</option>
-          </select>
+            <TriggerSelect fluid enableGlassAnchor className="h-9 text-xs">
+              <SelectValue />
+            </TriggerSelect>
+            <ContentSelect>
+              <ItemSelect value={ALL_FILTER_SENTINEL}>
+                {t("traces.allDecisionStatuses")}
+              </ItemSelect>
+              {DECISION_STATUS_OPTIONS.map((opt) => (
+                <ItemSelect key={opt} value={opt}>
+                  {t(`traces.decisionStatuses.${opt}`)}
+                </ItemSelect>
+              ))}
+            </ContentSelect>
+          </Select>
 
           <Input
             className="h-9 text-xs"
             value={correlationId}
             onChange={(e) => setCorrelationId(e.target.value)}
-            placeholder="Lọc theo Correlation ID..."
+            placeholder={t("traces.correlationPlaceholder")}
           />
 
           <Input
             className="h-9 text-xs"
             value={conversationId}
             onChange={(e) => setConversationId(e.target.value)}
-            placeholder="Lọc theo Conversation ID..."
+            placeholder={t("traces.conversationPlaceholder")}
           />
 
-          <button
+          <PatternButton
             type="button"
+            size="sm"
+            variant="solid"
+            color="info"
+            rounded="full"
+            fullWidth
+            className="h-9"
+            isLoading={isLoadingTraces}
+            icon={<Search className="w-3.5 h-3.5" />}
             onClick={loadTraces}
-            className="inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
           >
-            <Search className="h-3.5 w-3.5" />
-            Tra cứu
-          </button>
+            {t("traces.searchBtn")}
+          </PatternButton>
         </div>
       </GlassSurfaceCard>
 
@@ -170,8 +220,8 @@ export default function AutomationTracesPage() {
         <GlassSurfaceCard className="p-8">
           <GlassEmptyState
             icon={<Activity className="h-8 w-8 text-emerald-500" />}
-            title="Không tìm thấy bản ghi truy vết phù hợp"
-            description="Thử nới lỏng bộ lọc trạng thái hoặc kích hoạt một luật tự động hóa để quan sát luồng nhân quả."
+            title={t("traces.emptyTitle")}
+            description={t("traces.emptyDescription")}
           />
         </GlassSurfaceCard>
       ) : (
@@ -183,9 +233,9 @@ export default function AutomationTracesPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-sm text-slate-900 dark:text-white">
+                      <TruncatedText className="font-bold text-sm text-slate-900 dark:text-white">
                         {trace.sourceName}
-                      </span>
+                      </TruncatedText>
                       <GlassBadge variant="info">{trace.sourceType}</GlassBadge>
                       <GlassBadge
                         variant={decisionVariant(trace.decisionStatus)}
@@ -193,52 +243,68 @@ export default function AutomationTracesPage() {
                         {trace.decisionStatus}
                       </GlassBadge>
                       <span className="text-[11px] font-mono text-slate-500">
-                        {trace.durationMs}ms • Depth {trace.recursionDepth}
+                        {t("traces.metricsSummary", {
+                          durationMs: trace.durationMs,
+                          depth: trace.recursionDepth,
+                        })}
                       </span>
                     </div>
-                    <div className="text-xs text-slate-500 truncate">
-                      Topic: <strong>{trace.triggerTopic}</strong> • Corr:{" "}
+                    <TruncatedText className="text-xs text-slate-500">
+                      {t("traces.topicLabel")}:{" "}
+                      <strong>{trace.triggerTopic}</strong> •{" "}
+                      {t("traces.corrLabel")}:{" "}
                       <span className="font-mono">{trace.correlationId}</span>
                       {trace.conversationId &&
-                        ` • Conv: ${trace.conversationId}`}
-                      {trace.orderId && ` • Order: ${trace.orderId}`}
-                    </div>
+                        ` • ${t("traces.convLabel")}: ${trace.conversationId}`}
+                      {trace.orderId &&
+                        ` • ${t("traces.orderLabel")}: ${trace.orderId}`}
+                    </TruncatedText>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     {trace.sourceType === "RULE" && activeShopId && (
-                      <button
+                      <PatternButton
                         type="button"
-                        disabled={isSubmitting}
+                        size="sm"
+                        variant="glass"
+                        color="info"
+                        rounded="full"
+                        isLoading={isSubmitting}
+                        icon={<RotateCcw className="w-3.5 h-3.5" />}
                         onClick={async () => {
                           const ok = await replayTrace(activeShopId, trace.id);
                           if (ok) loadTraces();
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/25"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Replay
-                      </button>
+                        {t("traces.replayBtn")}
+                      </PatternButton>
                     )}
-                    <button
-                      type="button"
+                    <GlassIconButton
+                      size="sm"
+                      variant="ghost"
+                      color="neutral"
+                      tooltip={
+                        isExpanded
+                          ? t("traces.collapseTooltip")
+                          : t("traces.expandTooltip")
+                      }
+                      icon={
+                        isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )
+                      }
                       onClick={() =>
                         setExpandedId(isExpanded ? null : trace.id)
                       }
-                      className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10"
-                    >
-                      {isExpanded ? (
-                        <ChevronUp className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown className="h-4 w-4" />
-                      )}
-                    </button>
+                    />
                   </div>
                 </div>
 
                 {trace.errorMessage && (
                   <div className="text-xs px-3 py-2 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-200 border border-amber-500/20">
-                    Lý do phân xử / Lỗi: {trace.errorMessage}
+                    {t("traces.errorPrefix")}: {trace.errorMessage}
                   </div>
                 )}
 
@@ -246,13 +312,14 @@ export default function AutomationTracesPage() {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-slate-200/60 dark:border-white/10">
                     <div className="space-y-1.5">
                       <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                        Kết quả từng hành động (
-                        {trace.actionResultsJson?.length ?? 0})
+                        {t("traces.actionResultsHeading", {
+                          count: trace.actionResultsJson?.length ?? 0,
+                        })}
                       </div>
                       <div className="space-y-1">
                         {(trace.actionResultsJson || []).length === 0 ? (
                           <div className="text-xs text-slate-400">
-                            Không có hành động nào được chạy.
+                            {t("traces.emptyActionResults")}
                           </div>
                         ) : (
                           (trace.actionResultsJson || []).map((act) => (
@@ -265,9 +332,9 @@ export default function AutomationTracesPage() {
                                   {act.actionType}
                                 </div>
                                 {act.detail && (
-                                  <div className="text-slate-500 truncate">
+                                  <TruncatedText className="text-slate-500">
                                     {act.detail}
-                                  </div>
+                                  </TruncatedText>
                                 )}
                               </div>
                               <GlassBadge
@@ -289,7 +356,7 @@ export default function AutomationTracesPage() {
 
                     <div className="space-y-1.5">
                       <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                        Snapshot đầu vào (Đã khử PII & giá vốn)
+                        {t("traces.inputSnapshotHeading")}
                       </div>
                       <pre className="p-2.5 rounded-lg bg-slate-950/90 text-emerald-300 text-[11px] overflow-x-auto max-h-48">
                         {JSON.stringify(trace.inputSnapshotJson || {}, null, 2)}

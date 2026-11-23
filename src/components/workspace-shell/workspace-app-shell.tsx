@@ -5,6 +5,7 @@
 import { type ReactNode, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
+import { GlassIconButton } from "@/components/toolkit";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { usePermissionStore } from "@/lib/stores/iam/use-permission-store";
@@ -60,7 +61,7 @@ export function WorkspaceAppShell({ children }: WorkspaceAppShellProps) {
     }
   }, [activeShopId, fetchOverview]);
 
-  // Hỗ trợ phím tắt Alt+1..Alt+6 để chuyển nhanh giữa 6 không gian quản trị chuẩn thao tác tốc độ cao
+  // Bind Alt+1..Alt+6 shortcuts so operators can switch between all 6 workspaces without lifting hands from keyboard
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
@@ -86,7 +87,7 @@ export function WorkspaceAppShell({ children }: WorkspaceAppShellProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [router]);
 
-  // Tự động ẩn sidebar cấp 2 ở trang Chat 3 cột toàn màn hình và trang Onboarding để giữ nguyên diện tích làm việc
+  // Hide level-2 sidebar on full-bleed 3-column chat and onboarding routes to preserve horizontal workspace area
   const isFullBleedChatRoute =
     normalizedPath === "/chat" || normalizedPath.startsWith("/chat/");
   const isOnboardingRoute = normalizedPath.startsWith("/onboarding");
@@ -99,10 +100,8 @@ export function WorkspaceAppShell({ children }: WorkspaceAppShellProps) {
 
   return (
     <div className="flex w-full h-full min-h-0 flex-1 overflow-hidden">
-      {/* Thanh chuyển đổi 6 không gian cố định bên trái (Desktop) */}
       <AppWorkspaceSwitcher className="hidden md:flex z-20" />
 
-      {/* Thanh điều hướng phân hệ cấp 2 theo không gian đang mở (Desktop) */}
       {shouldShowModuleSidebar && resolvedAppId && (
         <WorkspaceModuleSidebar
           appId={resolvedAppId}
@@ -112,7 +111,6 @@ export function WorkspaceAppShell({ children }: WorkspaceAppShellProps) {
         />
       )}
 
-      {/* Drawer di động cho cả thanh 6-App và menu phân hệ */}
       {isMobileDrawerOpen && (
         <div
           className="fixed inset-0 z-50 flex md:hidden"
@@ -136,19 +134,21 @@ export function WorkspaceAppShell({ children }: WorkspaceAppShellProps) {
                 className="w-60"
               />
             )}
-            <button
-              type="button"
-              onClick={() => setMobileDrawerOpen(false)}
-              aria-label={t("closeDrawer")}
-              className="absolute top-2.5 right-2.5 p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-white/10"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <div className="absolute top-2.5 right-2.5">
+              <GlassIconButton
+                size="sm"
+                variant="ghost"
+                color="neutral"
+                aria-label={t("closeDrawer")}
+                tooltip={t("closeDrawer")}
+                icon={<X className="w-4 h-4" />}
+                onClick={() => setMobileDrawerOpen(false)}
+              />
+            </div>
           </div>
         </div>
       )}
 
-      {/* Vùng nội dung chính giữ nguyên cuộn độc lập để không ảnh hưởng luồng Chat / WebRTC */}
       <main
         className={cn(
           "flex-1 min-w-0 min-h-0 h-full",

@@ -13,7 +13,7 @@ import { AccountMenu } from "../dropdown-menu/account-menu";
 import { useAuthStore } from "@/lib/stores/auth/use-auth-store";
 import { useWorkspaceShellStore } from "@/lib/stores/workspace-shell/use-workspace-shell-store";
 import config from "@/config";
-import { LiquidGlassNavigation } from "@/components/toolkit";
+import { GlassIconButton, LiquidGlassNavigation } from "@/components/toolkit";
 import { NotificationBell } from "../notifications/notification-bell";
 import { useTranslations } from "next-intl";
 
@@ -81,14 +81,15 @@ export function NavHeader({ logo, links, actions, className }: NavHeaderProps) {
         <nav className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-13 sm:h-15 flex items-center justify-between bg-transparent">
           <div className="md:hidden h-full relative flex items-center justify-between space-x-1">
             {isAuthenticated ? (
-              <button
-                type="button"
-                onClick={() => setMobileDrawerOpen(true)}
+              <GlassIconButton
+                size="sm"
+                variant="ghost"
+                color="neutral"
                 aria-label={tShell("openDrawer")}
-                className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10 transition-colors"
-              >
-                <PanelLeft className="w-5 h-5" />
-              </button>
+                tooltip={tShell("openDrawer")}
+                icon={<PanelLeft className="w-5 h-5" />}
+                onClick={() => setMobileDrawerOpen(true)}
+              />
             ) : (
               <MobileMenuTrigger
                 links={resolvedLinks}
@@ -96,15 +97,12 @@ export function NavHeader({ logo, links, actions, className }: NavHeaderProps) {
               />
             )}
           </div>
-          {/* Logo Section */}
           <NavLogo logo={resolvedLogo} />
 
-          {/* Desktop Navigation Links */}
           <div className="hidden md:flex items-center">
             <NavLinks links={resolvedLinks} />
           </div>
 
-          {/* Desktop Actions */}
           <div className="hidden h-full md:flex items-center gap-3">
             <NavActions actions={resolvedActions} />
             <div className="h-5">
@@ -113,7 +111,6 @@ export function NavHeader({ logo, links, actions, className }: NavHeaderProps) {
             <ModeToggle />
           </div>
 
-          {/* Mobile Menu Actions */}
           <div className="md:hidden h-full relative flex items-center justify-between space-x-1.5 sm:space-x-2">
             {resolvedActions.showAccount && (
               <>

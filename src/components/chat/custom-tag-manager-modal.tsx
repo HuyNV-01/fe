@@ -5,13 +5,18 @@ import React, { useEffect, useState } from "react";
 import { Pencil, Plus, Sparkles, Tag, Trash2, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
+import { Select, SelectValue } from "@/components/ui/select";
 import {
+  ContentSelect,
   GlassBadge,
   GlassIconButton,
   GlassModal,
   GlassSurfaceCard,
+  ItemSelect,
   PatternButton,
   Switch,
+  TriggerSelect,
+  TruncatedText,
 } from "@/components/toolkit";
 import { useTagStore } from "@/lib/stores/tags/use-tag-store";
 import type {
@@ -23,6 +28,8 @@ import type {
   TagWorkflowActionType,
 } from "@/types/chat";
 import { cn } from "@/lib/utils";
+
+const NONE_OPTION_SENTINEL = "__NONE__";
 
 const OKLCH_PRESETS = [
   { hex: "#3B82F6", oklch: "oklch(0.62 0.19 259)" },
@@ -72,6 +79,8 @@ const TAG_APPLY_ACTION_TYPES: TagWorkflowActionType[] = [
   "CALL_WEBHOOK",
   "EMIT_SOCKET_ALERT",
 ];
+
+const CUSTOMER_TIERS = ["NEW", "SILVER", "GOLD", "VIP", "BLACKLIST"] as const;
 
 export interface CustomTagManagerModalProps {
   open: boolean;
@@ -269,6 +278,7 @@ export const CustomTagManagerModal = ({
             </h4>
             {editingTag && (
               <PatternButton
+                type="button"
                 variant="ghost"
                 size="sm"
                 rounded="full"
@@ -329,16 +339,21 @@ export const CustomTagManagerModal = ({
               {OKLCH_PRESETS.map((preset) => {
                 const isSelected = colorOklch === preset.oklch;
                 return (
-                  <button
+                  <PatternButton
                     key={preset.oklch}
                     type="button"
+                    size="icon"
+                    variant="solid"
+                    color="custom"
+                    customColor={preset.oklch}
+                    rounded="full"
+                    aria-label={preset.hex}
                     onClick={() => {
                       setColorHex(preset.hex);
                       setColorOklch(preset.oklch);
                     }}
-                    style={{ backgroundColor: preset.oklch }}
                     className={cn(
-                      "w-7 h-7 rounded-full transition-transform cursor-pointer border-2",
+                      "w-7 h-7 transition-transform border-2 p-0",
                       isSelected
                         ? "scale-115 border-foreground ring-2 ring-primary/40"
                         : "border-transparent opacity-80 hover:opacity-100",
@@ -356,19 +371,18 @@ export const CustomTagManagerModal = ({
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {CATEGORIES.map((cat) => (
-                  <button
+                  <PatternButton
                     key={cat}
                     type="button"
+                    size="sm"
+                    variant={category === cat ? "glass" : "outline"}
+                    color={category === cat ? "primary" : "neutral"}
+                    rounded="full"
+                    className="h-7 px-2.5 text-[11px]"
                     onClick={() => setCategory(cat)}
-                    className={cn(
-                      "px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all cursor-pointer",
-                      category === cat
-                        ? "border-primary bg-primary/15 text-primary font-semibold"
-                        : "border-border/60 text-muted-foreground hover:text-foreground",
-                    )}
                   >
                     {t(`categories.${cat}`)}
-                  </button>
+                  </PatternButton>
                 ))}
               </div>
             </div>
@@ -381,19 +395,18 @@ export const CustomTagManagerModal = ({
                 {SCOPES.map((sc) => {
                   const active = selectedScopes.includes(sc);
                   return (
-                    <button
+                    <PatternButton
                       key={sc}
                       type="button"
+                      size="sm"
+                      variant={active ? "glass" : "outline"}
+                      color={active ? "success" : "neutral"}
+                      rounded="full"
+                      className="h-7 px-2.5 text-[11px]"
                       onClick={() => toggleScope(sc)}
-                      className={cn(
-                        "px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all cursor-pointer",
-                        active
-                          ? "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold"
-                          : "border-border/60 text-muted-foreground",
-                      )}
                     >
                       {t(`scopes.${sc}`)}
-                    </button>
+                    </PatternButton>
                   );
                 })}
               </div>
@@ -415,7 +428,6 @@ export const CustomTagManagerModal = ({
             />
           </div>
 
-          {/* Chiều 1: Sự kiện xảy ra -> Tự động gắn Tag */}
           <div className="space-y-2 pt-1 border-t border-border/40">
             <div className="flex items-center gap-1.5 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
@@ -423,19 +435,18 @@ export const CustomTagManagerModal = ({
             </div>
             <div className="flex flex-wrap gap-1.5">
               {AUTO_TRIGGERS.map((trig) => (
-                <button
+                <PatternButton
                   key={trig}
                   type="button"
+                  size="sm"
+                  variant={autoTrigger === trig ? "glass" : "outline"}
+                  color={autoTrigger === trig ? "warning" : "neutral"}
+                  rounded="full"
+                  className="h-7 px-2.5 text-[11px]"
                   onClick={() => setAutoTrigger(trig)}
-                  className={cn(
-                    "px-2.5 py-1 rounded-full text-[11px] border transition-all cursor-pointer",
-                    autoTrigger === trig
-                      ? "border-amber-500 bg-amber-500/15 text-amber-600 dark:text-amber-300 font-semibold"
-                      : "border-border/60 text-muted-foreground",
-                  )}
                 >
                   {t(`autoTriggers.${trig}`)}
-                </button>
+                </PatternButton>
               ))}
             </div>
 
@@ -449,24 +460,34 @@ export const CustomTagManagerModal = ({
             )}
 
             {autoTrigger === "CUSTOM_EVENT" && (
-              <select
-                value={autoCustomEventKey}
-                onChange={(e) => setAutoCustomEventKey(e.target.value)}
-                className="w-full h-8 rounded-lg border border-border/60 bg-background px-2 text-xs"
+              <Select
+                value={autoCustomEventKey || NONE_OPTION_SENTINEL}
+                onValueChange={(v) =>
+                  setAutoCustomEventKey(v === NONE_OPTION_SENTINEL ? "" : v)
+                }
               >
-                <option value="">
-                  {t("managerModal.selectCustomEventPlaceholder")}
-                </option>
-                {tagEvents.map((evt) => (
-                  <option key={evt.id} value={evt.eventKey}>
-                    {evt.name} ({evt.eventKey})
-                  </option>
-                ))}
-              </select>
+                <TriggerSelect
+                  fluid
+                  enableGlassAnchor
+                  size="sm"
+                  className="h-8 text-xs"
+                >
+                  <SelectValue />
+                </TriggerSelect>
+                <ContentSelect>
+                  <ItemSelect value={NONE_OPTION_SENTINEL}>
+                    {t("managerModal.selectCustomEventPlaceholder")}
+                  </ItemSelect>
+                  {tagEvents.map((evt) => (
+                    <ItemSelect key={evt.id} value={evt.eventKey}>
+                      {evt.name} ({evt.eventKey})
+                    </ItemSelect>
+                  ))}
+                </ContentSelect>
+              </Select>
             )}
           </div>
 
-          {/* Chiều 2: Ấn gắn Tag -> Kích hoạt Sự kiện tùy chỉnh đã cấu hình */}
           <div className="space-y-2 pt-2 border-t border-border/40">
             <div className="flex items-center gap-1.5 text-xs font-semibold">
               <Zap className="w-3.5 h-3.5 text-primary" />
@@ -478,25 +499,24 @@ export const CustomTagManagerModal = ({
                 .map((evt) => {
                   const active = linkedEventKeys.includes(evt.eventKey);
                   return (
-                    <button
+                    <PatternButton
                       key={evt.id}
                       type="button"
+                      size="sm"
+                      variant={active ? "glass" : "outline"}
+                      color={active ? "primary" : "neutral"}
+                      rounded="full"
+                      className="h-7 px-2.5 text-[11px]"
+                      icon={<Zap className="w-3 h-3" />}
                       onClick={() => toggleLinkedEvent(evt.eventKey)}
-                      className={cn(
-                        "px-2.5 py-1 rounded-full text-[11px] border transition-all cursor-pointer",
-                        active
-                          ? "border-primary bg-primary/15 text-primary font-semibold"
-                          : "border-border/60 text-muted-foreground",
-                      )}
                     >
-                      ⚡ {evt.name}
-                    </button>
+                      {evt.name}
+                    </PatternButton>
                   );
                 })}
             </div>
           </div>
 
-          {/* Hành động trực tiếp khi ấn gắn Tag */}
           <div className="space-y-2 pt-2 border-t border-border/40">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-xs font-semibold">
@@ -504,14 +524,19 @@ export const CustomTagManagerModal = ({
               </span>
               <div className="flex flex-wrap gap-1">
                 {TAG_APPLY_ACTION_TYPES.map((actType) => (
-                  <button
+                  <PatternButton
                     key={actType}
                     type="button"
+                    size="sm"
+                    variant="glass"
+                    color="primary"
+                    rounded="full"
+                    className="h-6 px-2 text-[10px]"
+                    icon={<Plus className="w-2.5 h-2.5" />}
                     onClick={() => handleAddOnApplyAction(actType)}
-                    className="px-2 py-0.5 rounded-full text-[10px] font-semibold border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer"
                   >
-                    + {t(`events.actionTypes.${actType}`)}
-                  </button>
+                    {t(`events.actionTypes.${actType}`)}
+                  </PatternButton>
                 ))}
               </div>
             </div>
@@ -526,24 +551,36 @@ export const CustomTagManagerModal = ({
                 </GlassBadge>
 
                 {act.actionType === "SEND_QUICK_REPLY" && (
-                  <select
-                    value={act.quickReplyTemplateId || ""}
-                    onChange={(e) =>
-                      handleUpdateOnApplyAction(act.id, {
-                        quickReplyTemplateId: e.target.value,
-                      })
-                    }
-                    className="flex-1 h-8 rounded-lg border border-border/60 bg-background px-2 text-xs"
-                  >
-                    <option value="">
-                      {t("events.selectQuickReplyPlaceholder")}
-                    </option>
-                    {quickReplies.map((qr) => (
-                      <option key={qr.id} value={qr.id}>
-                        /{qr.shortcut} — {qr.title}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex-1 min-w-0">
+                    <Select
+                      value={act.quickReplyTemplateId || NONE_OPTION_SENTINEL}
+                      onValueChange={(v) =>
+                        handleUpdateOnApplyAction(act.id, {
+                          quickReplyTemplateId:
+                            v === NONE_OPTION_SENTINEL ? "" : v,
+                        })
+                      }
+                    >
+                      <TriggerSelect
+                        fluid
+                        enableGlassAnchor
+                        size="sm"
+                        className="h-8 text-xs"
+                      >
+                        <SelectValue />
+                      </TriggerSelect>
+                      <ContentSelect>
+                        <ItemSelect value={NONE_OPTION_SENTINEL}>
+                          {t("events.selectQuickReplyPlaceholder")}
+                        </ItemSelect>
+                        {quickReplies.map((qr) => (
+                          <ItemSelect key={qr.id} value={qr.id}>
+                            /{qr.shortcut} — {qr.title}
+                          </ItemSelect>
+                        ))}
+                      </ContentSelect>
+                    </Select>
+                  </div>
                 )}
 
                 {act.actionType === "ADD_INTERNAL_NOTE" && (
@@ -587,11 +624,11 @@ export const CustomTagManagerModal = ({
                 )}
 
                 {act.actionType === "UPDATE_CUSTOMER_TIER" && (
-                  <select
+                  <Select
                     value={act.customerTier || "VIP"}
-                    onChange={(e) =>
+                    onValueChange={(v) =>
                       handleUpdateOnApplyAction(act.id, {
-                        customerTier: e.target.value as
+                        customerTier: v as
                           | "NEW"
                           | "SILVER"
                           | "GOLD"
@@ -599,14 +636,22 @@ export const CustomTagManagerModal = ({
                           | "BLACKLIST",
                       })
                     }
-                    className="h-8 rounded-lg border border-border/60 bg-background px-2 text-xs"
                   >
-                    <option value="NEW">NEW</option>
-                    <option value="SILVER">SILVER</option>
-                    <option value="GOLD">GOLD</option>
-                    <option value="VIP">VIP</option>
-                    <option value="BLACKLIST">BLACKLIST</option>
-                  </select>
+                    <TriggerSelect
+                      enableGlassAnchor
+                      size="sm"
+                      className="h-8 text-xs"
+                    >
+                      <SelectValue />
+                    </TriggerSelect>
+                    <ContentSelect>
+                      {CUSTOMER_TIERS.map((tier) => (
+                        <ItemSelect key={tier} value={tier}>
+                          {t(`managerModal.customerTiers.${tier}`)}
+                        </ItemSelect>
+                      ))}
+                    </ContentSelect>
+                  </Select>
                 )}
 
                 {act.actionType === "CALL_WEBHOOK" && (
@@ -649,6 +694,7 @@ export const CustomTagManagerModal = ({
 
           <div className="flex justify-end pt-1">
             <PatternButton
+              type="button"
               variant="solid"
               color="primary"
               size="sm"
@@ -680,13 +726,13 @@ export const CustomTagManagerModal = ({
                 >
                   <div className="flex items-center gap-2 min-w-0 flex-1 flex-wrap">
                     <span
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold text-white"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold text-white max-w-44"
                       style={{
                         backgroundColor: tag.colorOklch || tag.colorHex,
                       }}
                     >
-                      <Tag className="w-3 h-3" />
-                      <span>{tag.name}</span>
+                      <Tag className="w-3 h-3 shrink-0" />
+                      <TruncatedText>{tag.name}</TruncatedText>
                     </span>
                     <GlassBadge variant="secondary" size="sm">
                       {t(`categories.${tag.category}`)}
